@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sill &amp; Stoop Cleaning: see your cleaning price</title>
+<meta name="description" content="Answer five short questions about your home or office and see a cleaning price range as you go.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5CFD3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='3' width='18' height='20' fill='%23FFD976' stroke='%23123F33' stroke-width='3'/%3E%3Cpath d='M3 26h26M16 3v20' stroke='%23123F33' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+/* Pink bathroom tile, bottle-green soap label, light in the windows. */
+:root{
+  --green:#123F33; --green-2:#3D5E54; --mint:#E6F0EB; --white:#FFFFFF; --line:#C9D8D1; --edge:#6B877D;
+  --pink:#F5CFD3; --grout:#FAE3E5; --rose:#C9475F; --butter:#FFD976; --red:#A6201B;
+  --head:"Young Serif",Georgia,"Times New Roman",serif;
+  --text:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--green);font:400 17px/1.55 var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+[hidden]{display:none!important}
+h1,h2,.q{font-family:var(--head);font-weight:400;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,60px);line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 16px}
+section{scroll-margin-top:16px}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.q:focus,.done h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;z-index:5;padding:12px 16px;background:var(--white)}
+.skip:focus{top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:2px solid var(--green);border-radius:24px;background:transparent;color:var(--green);font:600 17px/1.2 var(--text);text-decoration:none;cursor:pointer;transition:background-color 150ms var(--ease),transform 150ms var(--ease)}
+.btn:hover{background:var(--mint)}
+.btn:active{transform:scale(.98)}
+.btn.main{background:var(--green);color:var(--white)}
+.btn.main:hover{background:#1E5A4A}
+
+/* Hero */
+.tilewall{background-color:var(--pink);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:56px 56px;background-position:center top}
+.hero{border-bottom:16px solid var(--green)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:400 20px/1.1 var(--head);text-decoration:none}
+.head-links{display:flex;gap:24px}
+.head-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap}
+.head-links .wide{display:none}
+.opening{padding:16px 0 20px}
+.opening p{margin-top:8px;font-size:18px;line-height:1.4;max-width:34em}
+.stage{display:grid;gap:32px}
+
+/* Form */
+.form{background:var(--white);border:2px solid var(--green);border-radius:16px;padding:20px 16px 16px}
+.progress{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;color:var(--green-2)}
+.tiles{display:flex;gap:4px}
+.tiles i{display:grid;place-items:center;width:22px;height:22px;border-radius:4px;background:var(--mint);transition:background-color 200ms var(--ease)}
+.tiles i.on{background:var(--pink);box-shadow:inset 0 0 0 2px var(--green)}
+.tiles i.ok{background:var(--green)}
+.tiles svg{display:none}
+.tiles .ok svg{display:block}
+.step{margin-top:16px}
+.q{font-size:25px;line-height:1.2}
+.sub{margin-top:4px;color:var(--green-2);line-height:1.4}
+.group{margin-top:20px}
+.group > legend,.lab{display:block;padding:0;font-weight:600;line-height:1.3}
+.picks{display:grid;gap:8px;margin-top:12px}
+.pick{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px solid var(--edge);border-radius:8px;cursor:pointer;line-height:1.3;transition:background-color 150ms var(--ease)}
+.pick:hover{background:var(--mint)}
+.pick:has(input:checked){background:var(--mint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.pick:has(input:focus-visible),.day:has(input:focus-visible){outline:3px solid var(--rose);outline-offset:2px}
+.pick input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--green);outline:none}
+.pick b{display:block;font-weight:600}
+.pick small{display:block;font-size:15px;color:var(--green-2)}
+.pick .cost{margin-left:auto;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{grid-template-columns:1fr 1fr}
+.count{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.counter{display:flex;align-items:center}
+.counter button{width:44px;height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--white);color:var(--green);font:500 22px/1 var(--text);cursor:pointer}
+.counter button:hover{background:var(--mint)}
+.counter output{min-width:72px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:12px}
+.cal .dow{text-align:center;font-size:14px;color:var(--green-2)}
+.day{position:relative;display:grid;place-content:center;min-height:48px;border-radius:6px;background:var(--mint);text-align:center;font-weight:600;line-height:1.1;cursor:pointer;font-variant-numeric:tabular-nums}
+.day small{display:block;font-weight:500;font-size:13px}
+.day:hover{background:#D2E4DB}
+.day input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.day:has(input:checked){background:var(--green);color:var(--white)}
+.day.off{background:transparent;color:#5F756D;font-weight:400;text-decoration:line-through;cursor:not-allowed}
+.text{display:grid;gap:4px;margin-top:16px}
+.text input,.text textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--white);color:var(--green);font:400 17px/1.4 var(--text)}
+.text textarea{min-height:80px;resize:vertical}
+.text .hint{font-size:15px;color:var(--green-2);line-height:1.35}
+.bad input:not([type=radio]),.bad textarea{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.err{margin-top:6px;color:var(--red);font-weight:600;font-size:15px;line-height:1.35}
+.foot{display:grid;gap:14px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.price span{font-size:15px;color:var(--green-2)}
+.price strong{font:600 26px/1.25 Figtree,system-ui,sans-serif}
+.moves{display:flex;gap:8px}
+.moves .main{flex:1}
+.moves .btn:not(.main){padding-left:20px;padding-right:20px}
+.quiet{font-size:15px;color:var(--green-2);line-height:1.4}
+
+/* Finished request */
+.done h2{font-size:28px}
+.notice{margin-top:12px;padding:12px 14px;background:var(--butter);border-radius:8px;font-weight:500;line-height:1.4}
+.sum{margin-top:16px}
+.sum div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.sum dt{color:var(--green-2)}
+.sum dd{font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+.done h3{margin-top:24px;font:400 21px/1.25 var(--head)}
+.next{counter-reset:n;margin-top:4px}
+.next li{counter-increment:n;position:relative;padding:10px 0 0 40px;line-height:1.45}
+.next li::before{content:counter(n);position:absolute;left:0;top:10px;display:grid;place-items:center;width:26px;height:26px;border-radius:4px;background:var(--green);color:var(--white);font-weight:600;font-size:15px;line-height:1}
+.next b{font-weight:600}
+.done .moves{flex-wrap:wrap;margin-top:24px}
+
+/* House */
+.house{align-self:end;text-align:center}
+.house p{font-weight:600;line-height:1.35;margin:0 auto 8px;max-width:26em}
+.house svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+
+/* Answers */
+.answers{padding:80px 0}
+.qa{display:grid;gap:40px;margin-top:32px}
+.qa h3{font:400 23px/1.25 var(--head)}
+.qa p,.qa ul{margin-top:8px;max-width:36em}
+.qa li{padding:6px 0;border-bottom:1px solid var(--line)}
+.covers{width:100%;margin-top:16px;border-collapse:collapse;line-height:1.3}
+.covers caption{text-align:left;color:var(--green-2);padding-bottom:4px}
+.covers th,.covers td{padding:12px 4px;border-bottom:1px solid var(--line);text-align:center;font-weight:500;font-size:15px}
+.covers th:first-child{text-align:left;padding-left:0;font-size:16px;font-weight:400}
+.covers thead th{vertical-align:bottom;border-color:var(--green);font-weight:600}
+.covers thead th:not(:first-child){width:19%}
+.covers svg{display:block;margin:0 auto}
+
+/* Share */
+.share{background:var(--mint);padding:64px 0}
+.share .wrap{display:grid;gap:28px;justify-items:start}
+.qr{width:192px;background:var(--white);border-radius:12px;padding:8px}
+.qr svg{display:block;width:100%;height:auto}
+.share p{margin-top:12px;max-width:34em}
+.link{overflow-wrap:anywhere;font-weight:600}
+.share-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.share .status{min-height:26px;font-weight:500}
+
+footer{background:var(--green);color:#DCE9E3;padding:32px 0;font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 32px;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+footer :focus-visible{outline-color:var(--butter)}
+footer .fic{flex-basis:100%;font-size:15px}
+
+@media (min-width:640px){
+  .wrap{padding:0 32px}
+  .head-links .wide{display:inline-flex}
+  .brand{font-size:22px}
+  .form{padding:28px 32px 24px}
+  .step{margin-top:20px}
+  .q{font-size:29px}
+  .opening{padding:32px 0 28px}
+  .extras{grid-template-columns:1fr 1fr}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+  .foot{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .foot .quiet{grid-column:1/-1}
+  .price{display:grid;justify-content:start}
+  .moves .main{flex:none;min-width:136px}
+  .sum div{grid-template-columns:140px minmax(0,1fr)}
+  .share .wrap{grid-template-columns:auto minmax(0,1fr);gap:48px;align-items:center}
+  .covers th,.covers td{font-size:17px}
+  .covers th:first-child{font-size:17px}
+}
+@media (min-width:980px){
+  .stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px}
+  .form{margin-bottom:56px}
+  .house svg{max-width:460px}
+  .answers{padding:112px 0}
+  .qa{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px 80px}
+  .qa .wide-answer{grid-row:1/4}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#quote">Skip to the quote questions</a>
+<div class="tilewall">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#quote">
+        <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M5 2h16v20H5z" fill="#FFD976" stroke="#123F33" stroke-width="2.5"/><path d="M13 2v20M5 11h16" stroke="#123F33" stroke-width="2"/><path d="M1 25h24" stroke="#123F33" stroke-width="4"/></svg>
+        Sill &amp; Stoop
+      </a>
+      <div class="head-links">
+        <a class="wide" href="#answers">What&rsquo;s included</a>
+        <a href="tel:+15555550142">(555) 555-0142</a>
+      </div>
+    </header>
+  </div>
+</div>
+<main>
+  <div class="hero tilewall" id="quote">
+    <div class="wrap">
+      <div class="opening">
+        <h1>What will it cost to clean your place?</h1>
+        <p>Answer five short questions. The price changes as you go.</p>
+      </div>
+      <div class="stage">
+        <div class="form">
+          <form id="form" novalidate autocomplete="on">
+            <div class="progress">
+              <span id="where">Question 1 of 5</span>
+              <span class="tiles" id="tiles" aria-hidden="true"></span>
+            </div>
+
+            <div class="step" data-step="0">
+              <h2 class="q" id="q0" tabindex="-1">What kind of clean do you need?</h2>
+              <fieldset class="group" data-field="type" aria-labelledby="q0" aria-describedby="err-type" style="margin-top:0">
+                <div class="picks" id="typePicks"></div>
+                <p class="err" id="err-type" hidden></p>
+              </fieldset>
+            </div>
+
+            <div class="step" data-step="1" hidden>
+              <h2 class="q" id="q1" tabindex="-1">Tell us about the place</h2>
+              <fieldset class="group" data-field="place" aria-describedby="err-place">
+                <legend>Home or office?</legend>
+                <div class="picks two">
+                  <label class="pick"><input type="radio" name="place" value="home"><b>Home</b></label>
+                  <label class="pick"><input type="radio" name="place" value="office"><b>Office</b></label>
+                </div>
+                <p class="err" id="err-place" hidden></p>
+              </fieldset>
+              <div id="homeSize" class="group" hidden>
+                <div class="count"><span class="lab" id="bedsLab">Bedrooms</span>
+                  <div class="counter" role="group" aria-labelledby="bedsLab"><button type="button" data-count="beds" data-by="-1" aria-label="One less bedroom">&minus;</button><output id="bedsOut">2</output><button type="button" data-count="beds" data-by="1" aria-label="One more bedroom">+</button></div></div>
+                <div class="count"><span class="lab" id="bathsLab">Bathrooms</span>
+                  <div class="counter" role="group" aria-labelledby="bathsLab"><button type="button" data-count="baths" data-by="-1" aria-label="One less bathroom">&minus;</button><output id="bathsOut">1</output><button type="button" data-count="baths" data-by="1" aria-label="One more bathroom">+</button></div></div>
+              </div>
+              <div id="officeSize" class="text" data-field="sqft" hidden>
+                <label class="lab" for="sqft">Floor area in square feet</label>
+                <input id="sqft" name="sqft" type="text" inputmode="numeric" autocomplete="off" aria-describedby="sqft-hint err-sqft">
+                <p class="hint" id="sqft-hint">A guess is fine. Ten desks take up about 1,500.</p>
+                <p class="err" id="err-sqft" hidden></p>
+              </div>
+            </div>
+
+            <div class="step" data-step="2" hidden>
+              <h2 class="q" id="q2" tabindex="-1">When should we come?</h2>
+              <fieldset class="group" data-field="date" aria-describedby="date-hint err-date">
+                <legend>Pick a day</legend>
+                <p class="sub" id="date-hint">Closed Sundays. If you need a later date, put it in your note at the end.</p>
+                <div class="cal" id="cal"></div>
+                <p class="err" id="err-date" hidden></p>
+              </fieldset>
+              <fieldset class="group" data-field="slot" aria-describedby="err-slot">
+                <legend>Arrival time</legend>
+                <div class="picks two">
+                  <label class="pick"><input type="radio" name="slot" value="morning"><span><b>Morning</b><small>8 to 11 am</small></span></label>
+                  <label class="pick"><input type="radio" name="slot" value="afternoon"><span><b>Afternoon</b><small>12 to 3 pm</small></span></label>
+                </div>
+                <p class="err" id="err-slot" hidden></p>
+              </fieldset>
+              <fieldset class="group" id="oftenGroup">
+                <legend>How often?</legend>
+                <div class="picks two" id="oftenPicks"></div>
+              </fieldset>
+            </div>
+
+            <div class="step" data-step="3" hidden>
+              <h2 class="q" id="q3" tabindex="-1">Anything extra?</h2>
+              <p class="sub" id="extraHint">Pick as many as you like, or none.</p>
+              <fieldset class="group" aria-labelledby="q3" aria-describedby="extraHint">
+                <div class="picks extras" id="extraPicks"></div>
+              </fieldset>
+            </div>
+
+            <div class="step" data-step="4" hidden>
+              <h2 class="q" id="q4" tabindex="-1">Where do we send the final price?</h2>
+              <div class="text" data-field="name"><label class="lab" for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="80" aria-describedby="err-name"><p class="err" id="err-name" hidden></p></div>
+              <div class="text" data-field="company" id="companyBox" hidden><label class="lab" for="company">Business name</label><input id="company" name="company" type="text" autocomplete="organization" maxlength="80" aria-describedby="err-company"><p class="err" id="err-company" hidden></p></div>
+              <div class="text" data-field="email"><label class="lab" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="err-email"><p class="err" id="err-email" hidden></p></div>
+              <div class="pair">
+                <div class="text" data-field="phone"><label class="lab" for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="24" aria-describedby="err-phone"><p class="err" id="err-phone" hidden></p></div>
+                <div class="text" data-field="zip"><label class="lab" for="zip">ZIP code of the place</label><input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" aria-describedby="err-zip"><p class="err" id="err-zip" hidden></p></div>
+              </div>
+              <div class="text"><label class="lab" for="note">Anything we should know? (optional)</label><textarea id="note" name="note" maxlength="600" aria-describedby="note-hint"></textarea><p class="hint" id="note-hint">Pets, parking, stairs, a date that isn&rsquo;t on the calendar</p></div>
+            </div>
+
+            <div class="foot">
+              <p class="price" aria-live="polite"><span id="priceLabel">Sample prices start at</span> <strong id="price">$90</strong></p>
+              <div class="moves">
+                <button class="btn" type="button" id="back" hidden>Back</button>
+                <button class="btn main" type="submit" id="next">Next</button>
+              </div>
+              <p class="quiet" id="sendNote" hidden>This is a sample page, so your details stay on this screen and nothing is sent.</p>
+            </div>
+          </form>
+
+          <div class="done" id="done" hidden>
+            <h2 id="doneTitle" tabindex="-1">Your request is ready</h2>
+            <p class="notice">This is a sample page, so nothing was sent. On a live site this request goes to the office.</p>
+            <dl class="sum" id="sum"></dl>
+            <h3>What happens next</h3>
+            <ol class="next">
+              <li><b>You hear from us.</b> We email you by 6 pm the next day, Monday to Saturday.</li>
+              <li><b>You get one final price.</b> We ask for your street address and settle anything that isn&rsquo;t clear.</li>
+              <li><b>You say yes or no.</b> Nothing is booked or charged until you say yes.</li>
+            </ol>
+            <div class="moves">
+              <button class="btn main" type="button" id="edit">Change my answers</button>
+              <button class="btn" type="button" id="again">Start over</button>
+            </div>
+          </div>
+          <noscript><p class="notice">Turn on JavaScript to use the quote questions, or call (555) 555-0142.</p></noscript>
+        </div>
+
+        <div class="house">
+          <p id="houseText"></p>
+          <div id="house"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<section class="answers" id="answers" aria-labelledby="answersTitle">
+  <div class="wrap">
+    <h2 id="answersTitle">Four things people ask before they book</h2>
+    <div class="qa">
+      <div class="wide-answer">
+        <h3>What does the price cover?</h3>
+        <p>The crew, the supplies, the vacuum and the drive to you. Here is what gets done in each clean.</p>
+        <table class="covers">
+          <caption class="sr">Tasks in each kind of clean</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Regular</th><th scope="col">Deep</th><th scope="col">Move-out</th></tr></thead>
+          <tbody id="covers"></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>What don&rsquo;t you do?</h3>
+        <ul>
+          <li>Mold removal or pest cleanup</li>
+          <li>Outside windows above the ground floor</li>
+          <li>Moving heavy furniture or appliances</li>
+          <li>Carpet shampooing</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What if I need to cancel?</h3>
+        <p>Tell us by noon the day before and you pay nothing. After that there is a $40 fee, because the crew&rsquo;s time is already set aside.</p>
+      </div>
+      <div>
+        <h3>When will I hear back?</h3>
+        <p>By 6 pm the next day, Monday to Saturday. Write on a Saturday and you hear from us on Monday.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="share" aria-labelledby="shareTitle">
+  <div class="wrap">
+    <div class="qr" id="qr"></div>
+    <div>
+      <h2 id="shareTitle">Someone else knows the details?</h2>
+      <p>Let your roommate or office manager scan this to open the same questions on their phone.</p>
+      <p class="link" id="shareLink"></p>
+      <p class="quiet" id="shareNote" hidden>This is a made-up address for the sample. Once the page is online, the code opens the page itself.</p>
+      <div class="share-btns">
+        <button class="btn" type="button" id="copy">Copy link</button>
+        <button class="btn" type="button" id="saveQr">Save code as image</button>
+      </div>
+      <p class="status" id="shareStatus" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="tel:+15555550142">(555) 555-0142</a>
+    <a href="mailto:hello@example.com">hello@example.com</a>
+    <p>Monday to Saturday, 8 am to 6 pm</p>
+    <p class="fic">Sample page for a fictional company. Prices and policies are samples too.</p>
+  </div>
+</footer>
+
+<script id="logic">
+/* ------------------------------------------------------------------
+   PRICES AND RULES. Change the numbers here and the whole page follows.
+   All prices are samples, in US dollars, per visit.
+------------------------------------------------------------------- */
+var RULES = {
+  spread: 0.12,        /* range shown: 12% under to 12% over */
+  roundTo: 5,          /* round the range to the nearest $5 */
+  minimum: 90,         /* no clean costs less than this, before extras */
+
+  home:   { start: 60, perBedroom: 20, perBathroom: 25, maxBedrooms: 6, minBathrooms: 1, maxBathrooms: 5 },
+  office: { start: 70, perSquareFoot: 0.08, minSquareFeet: 200, maxSquareFeet: 20000 },
+
+  types: {
+    regular: { name: 'Regular clean',  about: 'Keeps a lived-in place in shape',        times: 1 },
+    deep:    { name: 'Deep clean',     about: 'For a first visit, or when it has been a while', times: 1.6 },
+    moveout: { name: 'Move-out clean', about: 'Empty place, ready to hand back',        times: 2 }
+  },
+
+  /* Only regular cleans can repeat. */
+  often: {
+    once:   { name: 'Just once',     off: 0 },
+    week:   { name: 'Every week',    off: 0.20 },
+    weeks2: { name: 'Every 2 weeks', off: 0.15 },
+    weeks4: { name: 'Every 4 weeks', off: 0.10 }
+  },
+
+  /* "places": where it is offered. "free": cleans that already include it. */
+  extras: {
+    oven:     { name: 'Inside the oven',     price: 35, places: ['home'],           free: ['moveout'] },
+    fridge:   { name: 'Inside the fridge',   price: 30, places: ['home', 'office'], free: ['moveout'] },
+    cabinets: { name: 'Inside cabinets',     price: 30, places: ['home', 'office'], free: ['moveout'] },
+    windows:  { name: 'Inside windows',      price: 45, places: ['home', 'office'], free: [] },
+    laundry:  { name: 'One load of laundry', price: 20, places: ['home'],           free: ['moveout'] },
+    restock:  { name: 'Restock supplies',    price: 15, places: ['office'],         free: ['moveout'] }
+  },
+
+  daysNotice: 3,       /* first day you can book, counted from today */
+  weeksShown: 4,
+  closedDay: 0,        /* 0 is Sunday */
+
+  /* Put the page's real address here when it goes live, or leave it:
+     online, the code uses the address the page is opened from. */
+  sampleAddress: 'https://example.com/sill-and-stoop/quote'
+};
+
+/* "yes" is included, "extra" costs extra, "no" is not part of it. */
+var COVERS = [
+  ['Kitchen counters, sink and stovetop', 'yes', 'yes', 'yes'],
+  ['Bathrooms scrubbed', 'yes', 'yes', 'yes'],
+  ['Floors vacuumed and mopped', 'yes', 'yes', 'yes'],
+  ['Dusting and trash', 'yes', 'yes', 'yes'],
+  ['Baseboards, doors and switches', 'no', 'yes', 'yes'],
+  ['Soap scum and grout', 'no', 'yes', 'yes'],
+  ['Inside oven, fridge and cabinets', 'extra', 'extra', 'yes'],
+  ['Inside windows', 'extra', 'extra', 'extra']
+];
+
+function blankAnswers() {
+  return { type: '', place: '', beds: 2, baths: 1, sqft: '', date: '', slot: '', often: 'once', extras: [],
+    name: '', company: '', email: '', phone: '', zip: '', note: '' };
+}
+
+/* ---------- price ---------- */
+function readSquareFeet(raw) {
+  var text = String(raw).trim();
+  if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(text)) return null;
+  var n = Number(text.replace(/,/g, ''));
+  return n >= RULES.office.minSquareFeet && n <= RULES.office.maxSquareFeet ? n : null;
+}
+function extrasFor(a) {
+  return Object.keys(RULES.extras).filter(function (id) {
+    var x = RULES.extras[id];
+    return x.places.indexOf(a.place) !== -1 && x.free.indexOf(a.type) === -1;
+  });
+}
+function usedExtras(a) { return extrasFor(a).filter(function (id) { return a.extras.indexOf(id) !== -1; }); }
+function usedOften(a) { return a.type === 'regular' ? a.often : 'once'; }
+
+/* Returns { middle, low, high } or null when the size is still missing. */
+function estimate(a) {
+  var type = RULES.types[a.type], size;
+  if (!type) return null;
+  if (a.place === 'home') {
+    size = RULES.home.start + a.beds * RULES.home.perBedroom + a.baths * RULES.home.perBathroom;
+  } else if (a.place === 'office') {
+    var feet = readSquareFeet(a.sqft);
+    if (feet === null) return null;
+    size = RULES.office.start + feet * RULES.office.perSquareFoot;
+  } else return null;
+  var clean = Math.max(RULES.minimum, size * type.times * (1 - RULES.often[usedOften(a)].off));
+  var middle = usedExtras(a).reduce(function (sum, id) { return sum + RULES.extras[id].price; }, clean);
+  var near = function (n) { return Math.round((n + 1e-9) / RULES.roundTo) * RULES.roundTo; };
+  return { middle: middle, low: Math.max(RULES.minimum, near(middle * (1 - RULES.spread))), high: near(middle * (1 + RULES.spread)) };
+}
+function lowestPrice(type) {
+  var a = blankAnswers();
+  a.type = type || 'regular'; a.place = 'home'; a.beds = 0; a.baths = RULES.home.minBathrooms;
+  return estimate(a).low;
+}
+function usd(n) { return '$' + n.toLocaleString('en-US'); }
+function rangeText(e) { return usd(e.low) + ' to ' + usd(e.high); }
+
+/* ---------- dates ---------- */
+function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fromIso(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function plusDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function calendar(today) {
+  var first = plusDays(today, RULES.daysNotice);
+  if (first.getDay() === RULES.closedDay) first = plusDays(first, 1);
+  var monday = plusDays(first, -((first.getDay() + 6) % 7));
+  var out = [];
+  for (var i = 0; i < RULES.weeksShown * 7; i++) {
+    var d = plusDays(monday, i);
+    if (d.getDay() !== RULES.closedDay) out.push({ iso: isoDay(d), open: d >= first, date: d });
+  }
+  return out;
+}
+function dayName(iso) { return fromIso(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+
+/* ---------- checks, one set per question ---------- */
+function check(step, a) {
+  var bad = {};
+  if (step === 0 && !RULES.types[a.type]) bad.type = 'Pick the clean that fits best. You can change it later.';
+  if (step === 1) {
+    if (a.place !== 'home' && a.place !== 'office') bad.place = 'Pick home or office.';
+    if (a.place === 'office' && readSquareFeet(a.sqft) === null) {
+      bad.sqft = 'Enter a number from ' + RULES.office.minSquareFeet.toLocaleString('en-US') + ' to ' + RULES.office.maxSquareFeet.toLocaleString('en-US') + '.';
+    }
+  }
+  if (step === 2) {
+    if (!a.date) bad.date = 'Pick a day on the calendar.';
+    if (!a.slot) bad.slot = 'Pick morning or afternoon.';
+  }
+  if (step === 4) {
+    if (!a.name.trim()) bad.name = 'Enter your name.';
+    if (a.place === 'office' && !a.company.trim()) bad.company = 'Enter the business name.';
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(a.email.trim())) bad.email = 'Enter an email like name@example.com.';
+    var digits = a.phone.replace(/\D/g, '');
+    if (a.phone.trim() && (/[^\d\s().+-]/.test(a.phone) || !/^1?\d{10}$/.test(digits))) bad.phone = 'Enter 10 digits, or leave it empty.';
+    if (!/^\d{5}(-\d{4})?$/.test(a.zip.trim())) bad.zip = 'Enter a 5-digit ZIP code.';
+  }
+  return bad;
+}
+
+/* ---------- words ---------- */
+function many(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+function placeText(a) {
+  if (a.place === 'home') return (a.beds === 0 ? 'Studio' : many(a.beds, 'bedroom')) + ', ' + many(a.baths, 'bathroom');
+  if (a.place === 'office') { var f = readSquareFeet(a.sqft); return f === null ? 'Office' : 'Office, ' + f.toLocaleString('en-US') + ' sq ft'; }
+  return '';
+}
+function summary(a) {
+  var extras = usedExtras(a).map(function (id) { return RULES.extras[id].name; });
+  var rows = [
+    ['Price', rangeText(estimate(a)) + ' a visit (sample)'],
+    ['Clean', RULES.types[a.type].name],
+    ['Place', placeText(a)],
+    ['Day', dayName(a.date) + ', ' + (a.slot === 'morning' ? '8 to 11 am' : '12 to 3 pm')],
+    ['How often', RULES.often[usedOften(a)].name],
+    ['Extras', extras.length ? extras.join(', ') : 'None'],
+    ['Name', a.name.trim()]
+  ];
+  if (a.place === 'office') rows.push(['Business', a.company.trim()]);
+  rows.push(['Email', a.email.trim()]);
+  if (a.phone.trim()) rows.push(['Phone', a.phone.trim()]);
+  rows.push(['ZIP code', a.zip.trim()]);
+  if (a.note.trim()) rows.push(['Note', a.note.trim()]);
+  return rows;
+}
+
+/* ---------- drawing: windows follow the answers ---------- */
+function drawPlace(a) {
+  var G = '#123F33', W = '#FFFFFF', LIT = '#FFD976', DIM = '#DDE9E3', out = [], ground = 300;
+  var box = function (x, y, w, h, fill, more) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '" ' + (more || '') + '/>'; };
+  var line = function (d, color, w) { return '<path d="' + d + '" fill="none" stroke="' + (color || G) + '" stroke-width="' + (w || 2.5) + '" stroke-linecap="round" stroke-linejoin="round"/>'; };
+  var edge = 'stroke="' + G + '" stroke-width="2.5"';
+  var shine = usedExtras(a).indexOf('windows') !== -1;
+  var pane = function (x, y, w, h, fill) {
+    return box(x, y, w, h, fill, edge) + line('M' + (x + w / 2) + ' ' + y + 'v' + h, G, 2) + line('M' + (x - 4) + ' ' + (y + h + 2) + 'h' + (w + 8), G, 4) +
+      (shine ? line('M' + (x + 5) + ' ' + (y + h - 8) + 'l8 -12M' + (x + w / 2 + 5) + ' ' + (y + h - 8) + 'l8 -12', W, 3) : '');
+  };
+  if (a.slot) out.push('<circle cx="' + (a.slot === 'morning' ? 36 : 324) + '" cy="' + (a.slot === 'morning' ? 76 : 36) + '" r="18" fill="' + LIT + '" ' + edge + '/>');
+  if (a.place === 'office') {
+    var feet = readSquareFeet(a.sqft);
+    var n = feet === null ? 6 : Math.min(24, Math.max(1, Math.ceil(feet / 500)));
+    var tall = 1 + Math.ceil(n / 6), top = ground - tall * 46 - 12;
+    out.push(box(42, top, 256, ground - top, W, edge), box(34, top - 10, 272, 12, G));
+    for (var i = 0; i < n; i++) out.push(pane(58 + (i % 6) * 40, ground - 46 * (2 + Math.floor(i / 6)) + 2, 24, 26, feet === null ? DIM : LIT));
+    out.push(pane(58, ground - 42, 64, 28, LIT), pane(218, ground - 42, 64, 28, LIT));
+    out.push(box(144, ground - 42, 52, 42, '#C9475F', edge), line('M170 ' + (ground - 42) + 'v42', G, 2));
+  } else {
+    var rows = Math.max(1 + Math.ceil(a.beds / 3), Math.ceil(a.baths / 2)), roof = ground - rows * 62;
+    out.push(box(238, roof - 40, 20, 34, W, edge));
+    out.push('<path d="M46 ' + roof + 'L178 ' + (roof - 46) + 'L310 ' + roof + 'z" fill="' + G + '" ' + edge + ' stroke-linejoin="round"/>');
+    out.push(box(60, roof, 236, ground - roof, W, edge));
+    for (var b = 0; b < a.beds; b++) out.push(pane(78 + (b % 3) * 54, ground - 62 * (2 + Math.floor(b / 3)) + 14, 34, 32, LIT));
+    for (var t = 0; t < a.baths; t++) out.push('<circle cx="' + (252 + (t % 2) * 25) + '" cy="' + (ground - 62 * Math.floor(t / 2) - 32) + '" r="9" fill="' + LIT + '" ' + edge + '/>');
+    out.push(box(78, ground - 50, 34, 44, '#C9475F', edge), '<circle cx="105" cy="' + (ground - 26) + '" r="2.5" fill="' + W + '"/>');
+    out.push(box(70, ground - 7, 50, 7, G));
+    out.push(pane(140, ground - 46, 82, 28, LIT));
+    if (usedExtras(a).indexOf('laundry') !== -1) out.push(line('M4 214h56'), box(10, 215, 18, 26, '#F5CFD3', edge), box(34, 215, 16, 18, W, edge));
+  }
+  if (a.type === 'regular') out.push(line('M338 300L326 226', G, 4), '<path d="M328 278h20l5 22h-26z" fill="' + LIT + '" ' + edge + ' stroke-linejoin="round"/>');
+  if (a.type === 'deep') out.push(line('M316 276a17 17 0 0 1 34 0'), '<path d="M314 276h38l-5 24h-28z" fill="#F5CFD3" ' + edge + ' stroke-linejoin="round"/>', '<circle cx="324" cy="272" r="6" fill="' + W + '" ' + edge + '/><circle cx="336" cy="270" r="8" fill="' + W + '" ' + edge + '/>');
+  if (a.type === 'moveout') out.push(box(314, 270, 40, 29, LIT, edge), box(320, 246, 28, 24, LIT, edge), line('M334 270v10M334 246v8'));
+  return '<svg viewBox="0 0 360 300" aria-hidden="true">' + out.join('') + '</svg>';
+}
+
+/* ---------- QR code, made on the page so no outside service is needed.
+   Text up to 213 bytes, medium error correction. ---------- */
+function qrMatrix(text) {
+  var data = Array.from(new TextEncoder().encode(text));
+  var ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  var rawBits = function (v) {
+    var r = (16 * v + 128) * v + 64;
+    if (v >= 2) { var k = Math.floor(v / 7) + 2; r -= (25 * k - 10) * k - 55; if (v >= 7) r -= 36; }
+    return r;
+  };
+  var room = function (v) { return Math.floor(rawBits(v) / 8) - ECC[v] * BLOCKS[v]; };
+  var v = 1;
+  while (v <= 10 && 4 + (v < 10 ? 8 : 16) + data.length * 8 > room(v) * 8) v++;
+  if (v > 10) return null;
+
+  /* data bits */
+  var bits = [], put = function (n, len) { for (var i = len - 1; i >= 0; i--) bits.push((n >>> i) & 1); };
+  put(4, 4); put(data.length, v < 10 ? 8 : 16); data.forEach(function (b) { put(b, 8); });
+  var cap = room(v) * 8;
+  put(0, Math.min(4, cap - bits.length));
+  while (bits.length % 8) bits.push(0);
+  for (var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+  var bytes = [];
+  for (var i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+
+  /* error correction */
+  var mul = function (x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  var deg = ECC[v], gen = new Array(deg).fill(0), root = 1;
+  gen[deg - 1] = 1;
+  for (i = 0; i < deg; i++) {
+    for (var j = 0; j < deg; j++) { gen[j] = mul(gen[j], root); if (j + 1 < deg) gen[j] ^= gen[j + 1]; }
+    root = mul(root, 2);
+  }
+  var ecOf = function (block) {
+    var rem = new Array(deg).fill(0);
+    block.forEach(function (b) { var f = b ^ rem.shift(); rem.push(0); gen.forEach(function (g, i) { rem[i] ^= mul(g, f); }); });
+    return rem;
+  };
+  var total = Math.floor(rawBits(v) / 8), nb = BLOCKS[v], shortOnes = nb - total % nb, shortLen = Math.floor(total / nb) - deg, blocks = [], at = 0;
+  for (i = 0; i < nb; i++) { var part = bytes.slice(at, at += shortLen + (i < shortOnes ? 0 : 1)); blocks.push({ d: part, e: ecOf(part) }); }
+  var stream = [];
+  for (i = 0; i <= shortLen; i++) blocks.forEach(function (b) { if (i < b.d.length) stream.push(b.d[i]); });
+  for (i = 0; i < deg; i++) blocks.forEach(function (b) { stream.push(b.e[i]); });
+
+  /* fixed patterns */
+  var size = v * 4 + 17, grid = [], fixed = [];
+  for (i = 0; i < size; i++) { grid.push(new Array(size).fill(false)); fixed.push(new Array(size).fill(false)); }
+  var set = function (x, y, dark) { grid[y][x] = Boolean(dark); fixed[y][x] = true; };
+  for (i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) {
+    for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+      var x = c[0] + dx, y = c[1] + dy, far = Math.max(Math.abs(dx), Math.abs(dy));
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, far !== 2 && far !== 4);
+    }
+  });
+  var spots = [];
+  if (v > 1) {
+    var k = Math.floor(v / 7) + 2, gap = Math.ceil((v * 4 + 4) / (k * 2 - 2)) * 2;
+    spots = [6];
+    for (var pos = size - 7; spots.length < k; pos -= gap) spots.splice(1, 0, pos);
+  }
+  spots.forEach(function (cx, i) { spots.forEach(function (cy, j) {
+    if ((i === 0 && j === 0) || (i === 0 && j === spots.length - 1) || (i === spots.length - 1 && j === 0)) return;
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }); });
+  var formatBits = function (mask) {
+    var rem = mask; /* level M is 00 */
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var b = ((mask << 10) | rem) ^ 0x5412, on = function (n) { return (b >>> n) & 1; };
+    for (i = 0; i <= 5; i++) set(8, i, on(i));
+    set(8, 7, on(6)); set(8, 8, on(7)); set(7, 8, on(8));
+    for (i = 9; i < 15; i++) set(14 - i, 8, on(i));
+    for (i = 0; i < 8; i++) set(size - 1 - i, 8, on(i));
+    for (i = 8; i < 15; i++) set(8, size - 15 + i, on(i));
+    set(8, size - 8, 1);
+  };
+  formatBits(0);
+  if (v >= 7) {
+    var r = v;
+    for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    var vb = (v << 12) | r;
+    for (i = 0; i < 18; i++) { var p = size - 11 + i % 3, q = Math.floor(i / 3); set(p, q, (vb >>> i) & 1); set(q, p, (vb >>> i) & 1); }
+  }
+
+  /* place the data, then keep the mask that is easiest to scan */
+  var n = 0;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var step = 0; step < size; step++) for (j = 0; j < 2; j++) {
+      var x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - step : step;
+      if (!fixed[y][x] && n < stream.length * 8) { grid[y][x] = Boolean((stream[n >>> 3] >>> (7 - (n & 7))) & 1); n++; }
+    }
+  }
+  var MASKS = [
+    function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; }, function (x) { return x % 3 === 0; },
+    function (x, y) { return (x + y) % 3 === 0; }, function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+    function (x, y) { return x * y % 2 + x * y % 3 === 0; }, function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+    function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }];
+  var flip = function (m) { for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) if (!fixed[y][x] && MASKS[m](x, y)) grid[y][x] = !grid[y][x]; };
+  var score = function () {
+    var s = 0, dark = 0, lines = [];
+    for (var y = 0; y < size; y++) { lines.push(grid[y].map(Number).join('')); lines.push(grid.map(function (row) { return Number(row[y]); }).join('')); }
+    lines.forEach(function (l) {
+      (l.match(/0{5,}|1{5,}/g) || []).forEach(function (run) { s += run.length - 2; });
+      for (var i = 0; i + 11 <= l.length; i++) { var w = l.substr(i, 11); if (w === '10111010000' || w === '00001011101') s += 40; }
+    });
+    for (y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      if (grid[y][x]) dark++;
+      if (x && y && grid[y][x] === grid[y - 1][x] && grid[y][x] === grid[y][x - 1] && grid[y][x] === grid[y - 1][x - 1]) s += 3;
+    }
+    return s + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  var best = 0, low = Infinity;
+  for (var m = 0; m < 8; m++) { formatBits(m); flip(m); var sc = score(); if (sc < low) { low = sc; best = m; } flip(m); }
+  formatBits(best); flip(best);
+  return grid;
+}
+function qrSvg(grid) {
+  var d = '', s = grid.length + 8;
+  grid.forEach(function (row, y) { row.forEach(function (on, x) { if (on) d += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z'; }); });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" width="' + s * 16 + '" height="' + s * 16 + '" shape-rendering="crispEdges" role="img" aria-label="QR code that opens this form"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path fill="#123F33" d="' + d + '"/></svg>';
+}
+</script>
+
+<script id="ui">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), steps = Array.from(document.querySelectorAll('.step'));
+  var a = blankAnswers(), at = 0, LAST = steps.length - 1;
+  function tick(size, color) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  /* ---------- fill the choices from RULES ---------- */
+  function off(o) { return o.off ? Math.round(o.off * 100) + '% off' : ''; }
+  $('typePicks').innerHTML = Object.keys(RULES.types).map(function (id) {
+    var t = RULES.types[id];
+    return '<label class="pick"><input type="radio" name="type" value="' + id + '"><span><b>' + t.name + '</b><small>' + t.about + '</small></span></label>';
+  }).join('');
+  $('oftenPicks').innerHTML = Object.keys(RULES.often).map(function (id) {
+    var o = RULES.often[id];
+    return '<label class="pick"><input type="radio" name="often" value="' + id + '"><span><b>' + o.name + '</b>' + (o.off ? '<small>' + off(o) + '</small>' : '') + '</span></label>';
+  }).join('');
+  $('cal').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<span class="dow" aria-hidden="true">' + d + '</span>'; }).join('') +
+    calendar(new Date()).map(function (d, i) {
+      var month = (i === 0 || d.date.getDate() === 1 || (d.date.getDate() === 2 && d.date.getDay() === 1)) ? '<small>' + d.date.toLocaleDateString('en-US', { month: 'short' }) + '</small>' : '';
+      if (!d.open) return '<span class="day off" aria-hidden="true"><span>' + month + d.date.getDate() + '</span></span>';
+      return '<label class="day"><input type="radio" name="date" value="' + d.iso + '" aria-label="' + dayName(d.iso) + '"><span aria-hidden="true">' + month + d.date.getDate() + '</span></label>';
+    }).join('');
+  $('tiles').innerHTML = steps.map(function () { return '<i>' + tick(14, '#fff') + '</i>'; }).join('');
+  $('covers').innerHTML = COVERS.map(function (row) {
+    return '<tr><th scope="row">' + row[0] + '</th>' + row.slice(1).map(function (c) {
+      return '<td>' + (c === 'yes' ? tick(20, 'currentColor') + '<span class="sr">Included</span>' : c === 'extra' ? 'Extra' : '<span aria-hidden="true">\u2013</span><span class="sr">Not included</span>') + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+
+  /* ---------- keep the answers and the screen in step ---------- */
+  function read() {
+    var pick = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    ['type', 'place', 'date', 'slot'].forEach(function (n) { a[n] = pick(n); });
+    a.often = pick('often') || 'once';
+    ['sqft', 'name', 'company', 'email', 'phone', 'zip', 'note'].forEach(function (n) { a[n] = $(n).value; });
+  }
+  var extrasShown = '';
+  function drawExtras() {
+    var key = a.type + a.place;
+    if (key === extrasShown) return;
+    extrasShown = key;
+    $('extraPicks').innerHTML = extrasFor(a).map(function (id) {
+      var x = RULES.extras[id];
+      return '<label class="pick"><input type="checkbox" name="extra" value="' + id + '"' + (a.extras.indexOf(id) !== -1 ? ' checked' : '') + '><b>' + x.name + '</b><span class="cost">+' + usd(x.price) + '</span></label>';
+    }).join('');
+    $('extraHint').textContent = a.type === 'moveout' ? 'A move-out clean already covers the oven, fridge and cabinets.' : 'Pick as many as you like, or none.';
+  }
+  function draw() {
+    $('homeSize').hidden = a.place !== 'home';
+    $('officeSize').hidden = a.place !== 'office';
+    $('companyBox').hidden = a.place !== 'office';
+    $('oftenGroup').hidden = a.type !== 'regular';
+    $('bedsOut').textContent = a.beds === 0 ? 'Studio' : a.beds;
+    $('bathsOut').textContent = a.baths;
+    drawExtras();
+    var e = estimate(a), label, price;
+    if (e) { label = 'Sample price a visit'; price = rangeText(e); }
+    else if (a.place === 'office') { label = 'Sample price a visit'; price = 'Add the floor area'; }
+    else { label = 'Sample prices start at'; price = usd(lowestPrice(a.type)); }
+    if ($('priceLabel').textContent !== label) $('priceLabel').textContent = label;
+    if ($('price').textContent !== price) $('price').textContent = price;
+    $('house').innerHTML = drawPlace(a);
+    $('houseText').textContent = a.place ? placeText(a) : 'The windows light up as you answer';
+  }
+  function showErrors(bad) {
+    form.querySelectorAll('[data-field]').forEach(function (box) {
+      var msg = bad[box.dataset.field], err = $('err-' + box.dataset.field);
+      box.classList.toggle('bad', Boolean(msg));
+      err.hidden = !msg;
+      err.textContent = msg || '';
+      box.querySelectorAll('input').forEach(function (i) { if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); });
+    });
+    var first = form.querySelector('.bad input');
+    if (first) first.focus();
+  }
+  function go(to, focus) {
+    at = to;
+    steps.forEach(function (s, i) { s.hidden = i !== at; });
+    Array.from($('tiles').children).forEach(function (t, i) { t.className = i < at ? 'ok' : i === at ? 'on' : ''; });
+    $('where').textContent = 'Question ' + (at + 1) + ' of ' + steps.length;
+    $('back').hidden = at === 0;
+    $('next').textContent = at === LAST ? 'Send request' : 'Next';
+    $('sendNote').hidden = at !== LAST;
+    showErrors({});
+    if (focus) land($('q' + at));
+  }
+  /* Move the reader to the new heading, and scroll only if it is out of sight. */
+  function land(el) {
+    el.focus({ preventScroll: true });
+    var box = el.closest('.form'), top = box.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) box.scrollIntoView({ block: 'start' });
+  }
+  function finish() {
+    var sum = $('sum');
+    sum.textContent = '';
+    summary(a).forEach(function (row) {
+      var div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = row[0]; dd.textContent = row[1];
+      div.append(dt, dd); sum.append(div);
+    });
+    form.hidden = true; $('done').hidden = false;
+    land($('doneTitle'));
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    read();
+    var bad = check(at, a);
+    if (Object.keys(bad).length) { showErrors(bad); return; }
+    if (at < LAST) { go(at + 1, true); return; }
+    /* A change further back could have undone an earlier answer, so check them all. */
+    for (var i = 0; i < LAST; i++) { bad = check(i, a); if (Object.keys(bad).length) { go(i, true); showErrors(bad); return; } }
+    finish();
+  });
+  form.addEventListener('input', function (e) {
+    if (e.target.name === 'extra') {
+      a.extras = a.extras.filter(function (id) { return id !== e.target.value; });
+      if (e.target.checked) a.extras.push(e.target.value);
+    }
+    read(); draw();
+    var box = e.target.closest('[data-field]');
+    if (box && box.classList.contains('bad') && !check(at, a)[box.dataset.field]) {
+      box.classList.remove('bad');
+      $('err-' + box.dataset.field).hidden = true;
+      box.querySelectorAll('input').forEach(function (i) { i.removeAttribute('aria-invalid'); });
+    }
+  });
+  form.querySelectorAll('[data-count]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var beds = b.dataset.count === 'beds', h = RULES.home;
+      var low = beds ? 0 : h.minBathrooms, high = beds ? h.maxBedrooms : h.maxBathrooms;
+      a[b.dataset.count] = Math.min(high, Math.max(low, a[b.dataset.count] + Number(b.dataset.by)));
+      draw();
+    });
+  });
+  $('back').addEventListener('click', function () { read(); go(at - 1, true); });
+  $('edit').addEventListener('click', function () { $('done').hidden = true; form.hidden = false; go(0, true); });
+  function reset() {
+    form.reset();
+    a = blankAnswers(); extrasShown = '';
+    form.querySelector('input[name="often"][value="once"]').checked = true;
+    $('done').hidden = true; form.hidden = false;
+    draw();
+  }
+  $('again').addEventListener('click', function () { reset(); go(0, true); });
+  reset(); go(0, false);
+
+  /* ---------- share ---------- */
+  var online = /^https?:$/.test(location.protocol);
+  var address = online ? location.origin + location.pathname : RULES.sampleAddress;
+  var grid = qrMatrix(address);
+  $('shareLink').textContent = address;
+  $('shareNote').hidden = online;
+  if (grid) $('qr').innerHTML = qrSvg(grid); else { $('qr').hidden = true; $('saveQr').hidden = true; }
+  function tell(text) { $('shareStatus').textContent = text; }
+  $('copy').addEventListener('click', function () {
+    var byHand = function () {
+      var range = document.createRange(); range.selectNodeContents($('shareLink'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      tell('The link is selected. Copy it from there.');
+    };
+    if (!navigator.clipboard) { byHand(); return; }
+    navigator.clipboard.writeText(address).then(function () { tell('Link copied'); }, byHand);
+  });
+  $('saveQr').addEventListener('click', function () {
+    var url = URL.createObjectURL(new Blob([qrSvg(grid)], { type: 'image/svg+xml' }));
+    var link = document.createElement('a');
+    link.href = url; link.download = 'quote-form-qr.svg';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    tell('Code saved as an image');
+  });
+})();
+</script>
+</body>
+</html>

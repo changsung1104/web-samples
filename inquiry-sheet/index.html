@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문의가 표에 정리되고 메일이 가는 과정</title>
+<meta name="description" content="구글 폼으로 온 견적 문의가 시트에 정리되고 두 사람에게 메일로 가는 과정을 보여 주는 시연">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f4a3c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 4h26v24H3z' fill='%230f4a3c'/%3E%3Cpath d='M7 14h18v6H7z' fill='%23ffe066'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#12312b;--soft:#48605a;--green:#0f4a3c;--mark:#ffe066;--line:#cdd8d4;--wash:#eef3f1;--ok:#dcefe3;--bad:#a3261b}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1c7f68;outline-offset:3px}
+.page{max-width:1440px;margin:0 auto;padding:0 20px}
+.top{display:grid;gap:20px;padding-top:24px;padding-bottom:28px}
+.top h1{font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance;max-width:22em}
+.top .demo{margin-top:8px;color:var(--soft)}
+.lang{display:flex;gap:4px;justify-self:start}
+.lang button{min-width:44px;min-height:44px;padding:8px 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft)}
+.lang button[aria-pressed=true]{border-bottom-color:var(--green);color:var(--ink);font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.form{background:var(--green);color:#fff;margin:0 -20px;padding:28px 20px 32px}
+.form h2{font-size:22px;font-weight:700;line-height:1.4}
+.form form{display:grid;gap:16px;margin-top:20px}
+.field{display:grid;gap:4px}
+.field label{font-weight:500}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #fff;border-radius:4px;background:#fff;color:var(--ink)}
+.field textarea{min-height:80px;resize:vertical}
+.field input::placeholder{color:#5d716b;opacity:1}
+.field [aria-invalid=true]{box-shadow:0 0 0 3px var(--mark)}
+.field .err{color:var(--mark);font-weight:500}
+.form :focus-visible{outline-color:var(--mark)}
+.send{display:grid;gap:8px}
+.btn{min-height:48px;padding:10px 16px;border-radius:4px;border:1px solid var(--line);background:#fff;font-weight:500;transition:background-color .15s ease}
+.btn:hover{background:var(--wash)}
+.btn.main{border-color:var(--mark);background:var(--mark);color:var(--ink);font-weight:700}
+.btn.main:hover{background:#ffeb99;border-color:#ffeb99}
+.form .btn.fill{background:transparent;border-color:#8fb3a8;color:#fff}
+.form .btn.fill:hover{background:#0b3a2f}
+.form .said{min-height:26px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-content:start;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:12px}
+.bar h2,.mail h2{font-size:20px;font-weight:700;line-height:1.4}
+.bar h2{margin-right:auto}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:500}
+.switch i{position:relative;width:48px;height:28px;border-radius:14px;background:#6f817c;transition:background-color .15s ease}
+.switch i::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s ease}
+.switch[aria-checked=true] i{background:var(--green)}
+.switch[aria-checked=true] i::after{transform:translateX(20px)}
+table{display:block;width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tbody{display:block}
+tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:14px 12px;border-bottom:1px solid var(--line)}
+td{display:block;padding:0;min-width:0}
+td small{display:block;font-size:14px;color:var(--soft)}
+td.who{font-weight:700}
+td.who small{font-weight:400}
+td.when{text-align:right;font-variant-numeric:tabular-nums}
+td.state{grid-column:1 / -1;margin-top:8px}
+td select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #7f928c;border-radius:4px;background:#fff}
+tr.late{background:var(--mark)}
+tr.late small{color:var(--ink)}
+tr.late td.when small{font-weight:700}
+tr.booked{background:var(--ok)}
+tr.canceled td:not(.state){color:#5b6b66}
+tr.arrive{animation:arrive .4s cubic-bezier(.22,1,.36,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-10px)}}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font-size:15px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key b{width:20px;height:14px;background:var(--mark)}
+.key .k2 b{background:var(--ok)}
+.envelope{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.envelope .head{display:grid;gap:4px;padding:16px;background:var(--wash)}
+.envelope .head div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.envelope dt{color:var(--soft)}
+.envelope .head dd{font-weight:500}
+.envelope .body{padding:20px 16px;display:grid;gap:12px}
+.envelope .body strong{font-size:18px}
+.envelope .lines{display:grid;gap:6px}
+.envelope .lines div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+.envelope .empty{padding:28px 16px;color:var(--soft)}
+.facts{margin-top:56px;padding:40px 0;border-top:2px solid var(--ink);display:grid;gap:20px}
+.facts h2{font-size:22px;font-weight:700;line-height:1.4}
+.facts dl{display:grid;gap:20px}
+.facts dt{font-weight:700}
+.facts dd{color:var(--soft);max-width:36em}
+footer{padding-top:20px;padding-bottom:32px;color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+@media (min-width:720px){
+.page{padding:0 32px}
+.top{grid-template-columns:minmax(0,1fr) auto;align-items:start;padding-top:32px}
+.top h1{font-size:34px}
+.form{margin:0 -32px;padding:32px}
+.send{grid-template-columns:1fr 1fr}
+table{display:table}
+thead{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+tbody{display:table-row-group}
+tr{display:table-row}
+th,td{display:table-cell;padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft);background:var(--wash)}
+td.when{text-align:left;width:22%}
+td.state{width:148px;margin:0}
+td.who{width:20%}
+td.contact{width:27%}
+.facts{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+}
+@media (min-width:1200px){
+.stage{grid-template-columns:360px minmax(0,1fr);gap:40px;align-items:start}
+.form{margin:0;padding:28px 28px 32px;border-radius:4px}
+.send{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="page top">
+<div>
+<h1 data-t="title">문의가 오면 표에 적히고, 두 사람에게 메일이 갑니다</h1>
+<p class="demo" data-t="demo">작동 방식을 보여 주는 시연입니다. 실제로 전송되지 않습니다.</p>
+</div>
+<div class="lang" role="group" aria-label="언어 / Language">
+<button type="button" data-lang="ko" lang="ko" aria-pressed="true">한국어</button>
+<button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+</div>
+</header>
+<main class="page">
+<noscript><p>이 시연은 자바스크립트를 켜야 움직입니다. This demo needs JavaScript.</p></noscript>
+<div class="stage">
+<section class="form" aria-labelledby="form-title">
+<h2 id="form-title" data-t="formTitle">두리청소 견적 문의</h2>
+<form id="form" novalidate autocomplete="off">
+<div class="field"><label for="f-name" data-t="lName">이름</label><input id="f-name" name="name" autocomplete="name" type="text" maxlength="60" aria-describedby="e-name"><span class="err" id="e-name" hidden></span></div>
+<div class="field"><label for="f-phone" data-t="lPhone">전화</label><input id="f-phone" name="tel" autocomplete="tel" type="tel" inputmode="tel" maxlength="30" placeholder="010-0000-0000" aria-describedby="e-phone"><span class="err" id="e-phone" hidden></span></div>
+<div class="field"><label for="f-email" data-t="lEmailOpt">이메일 (안 적어도 됩니다)</label><input id="f-email" name="email" autocomplete="email" type="email" maxlength="120" placeholder="name@example.com" aria-describedby="e-email"><span class="err" id="e-email" hidden></span></div>
+<div class="field"><label for="f-service" data-t="lService">원하는 서비스</label><select id="f-service" aria-describedby="e-service"></select><span class="err" id="e-service" hidden></span></div>
+<div class="field"><label for="f-message" data-t="lMessageOpt">남길 말 (안 적어도 됩니다)</label><textarea id="f-message" rows="2" maxlength="500"></textarea></div>
+<div class="send">
+<button class="btn main" type="submit" data-t="send">문의 보내기</button>
+<button class="btn fill" type="button" id="fill" data-t="fill">예시로 채우기</button>
+</div>
+<p class="said" id="said" role="status"></p>
+</form>
+</section>
+<div class="desk">
+<section aria-labelledby="list-title">
+<div class="bar">
+<h2 id="list-title" data-t="listTitle">문의목록 시트</h2>
+<button class="switch" type="button" id="alerts" role="switch" aria-checked="true"><i aria-hidden="true"></i><span data-t="alerts">메일 알림</span></button>
+<button class="btn" type="button" id="later" data-t="later">하루 뒤로 넘기기</button>
+<button class="btn" type="button" id="reset" data-t="reset">처음으로</button>
+</div>
+<table role="table" aria-labelledby="list-title">
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-t="hWho">이름</th><th role="columnheader" scope="col" data-t="hContact">연락처</th><th role="columnheader" scope="col" data-t="lService">원하는 서비스</th><th role="columnheader" scope="col" data-t="hWhen">접수 시각</th><th role="columnheader" scope="col" data-t="hState">상태</th></tr></thead>
+<tbody id="rows" role="rowgroup"></tbody>
+</table>
+<p class="key"><span><b aria-hidden="true"></b><span data-t="keyLate">24시간 넘게 답장을 못 한 문의</span></span><span class="k2"><b aria-hidden="true"></b><span data-t="keyBooked">예약된 문의</span></span></p>
+</section>
+<section class="mail" aria-labelledby="mail-title">
+<h2 id="mail-title" data-t="mailTitle">두 사람이 받는 메일</h2>
+<div class="envelope" id="mail" aria-live="polite"></div>
+</section>
+</div>
+</div>
+<section class="facts" aria-labelledby="facts-title">
+<h2 id="facts-title" data-t="factsTitle">실제로 설치하면</h2>
+<dl>
+<div><dt data-t="f1t">쓰던 구글 계정에서 돕니다</dt><dd data-t="f1d">구글 폼, 시트, 메일만 씁니다. 따로 내는 월 요금은 없습니다. 무료 구글 계정은 하루에 받는 사람 100명까지 메일을 보낼 수 있습니다.</dd></div>
+<div><dt data-t="f2t">켜고 끄기는 시트 메뉴에서 합니다</dt><dd data-t="f2d">알림을 꺼도 문의는 계속 표에 정리됩니다. 휴가 때 메일만 멈출 수 있습니다.</dd></div>
+<div><dt data-t="f3t">늦은 문의는 하루 한 번 모아서 알려 줍니다</dt><dd data-t="f3d">상태를 "답장함"으로 바꾸면 노란색이 사라지고 다음 날 메일에서도 빠집니다.</dd></div>
+</dl>
+</section>
+</main>
+<footer class="page" data-t="footer">가상 업체로 만든 샘플입니다</footer>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    ko: {
+      docTitle: '문의가 표에 정리되고 메일이 가는 과정',
+      title: '문의가 오면 표에 적히고, 두 사람에게 메일이 갑니다',
+      demo: '작동 방식을 보여 주는 시연입니다. 실제로 전송되지 않습니다.',
+      business: '두리청소', formTitle: '두리청소 견적 문의',
+      lName: '이름', lPhone: '전화', lEmail: '이메일', lEmailOpt: '이메일 (안 적어도 됩니다)', lService: '원하는 서비스',
+      lMessage: '남긴 말', lMessageOpt: '남길 말 (안 적어도 됩니다)', lRepeat: '참고',
+      pick: '골라 주세요', services: ['정기 청소', '입주 청소', '에어컨 청소'],
+      send: '문의 보내기', fill: '예시로 채우기', phoneHint: '010-0000-0000',
+      eName: '이름을 적어 주세요.', ePhone: '전화번호를 숫자 9~11자리로 적어 주세요.', eEmail: '이메일 주소를 다시 확인해 주세요.', eService: '원하는 서비스를 골라 주세요.',
+      said: '표 맨 아래에 한 줄이 생겼습니다. 샘플이라 실제로 전송되지 않습니다.', check: '빠진 칸을 확인해 주세요.',
+      listTitle: '문의목록 시트', alerts: '메일 알림', later: '하루 뒤로 넘기기', reset: '처음으로',
+      hWho: '이름', hContact: '연락처', hWhen: '접수 시각', hState: '상태',
+      status: { 'new': '새 문의', replied: '답장함', booked: '예약됨', canceled: '취소' },
+      stateOf: function (n) { return n + ' 문의 상태'; },
+      repeat: function (n) { return '같은 연락처 ' + n + '번째'; },
+      waited: function (h) { return h >= 48 ? Math.floor(h / 24) + '일 지남' : Math.floor(h) + '시간 지남'; },
+      keyLate: '24시간 넘게 답장을 못 한 문의', keyBooked: '예약된 문의',
+      mailTitle: '두 사람이 받는 메일', to: '받는 사람', subject: '제목',
+      mailEmpty: '문의를 보내면 두 사람이 받을 메일이 여기에 보입니다.',
+      mailOff: '알림이 꺼져 있어 메일은 가지 않았습니다. 문의는 표에 그대로 적혔습니다.',
+      mailNoLate: '하루가 지났지만 늦은 문의가 없어 메일을 보내지 않았습니다.',
+      mailNoLateOff: '하루가 지났습니다. 알림이 꺼져 있어 메일은 가지 않았습니다.',
+      newSubject: function (n, s) { return '새 문의: ' + n + ' / ' + s; }, newTitle: '새 문의가 들어왔습니다',
+      lateSubject: function (n) { return '답장을 기다리는 문의 ' + n + '건'; }, lateTitle: '24시간이 지났는데 아직 "새 문의"입니다',
+      lateHint: '답장했으면 시트에서 상태를 바꿔 주세요. 그러면 이 목록에서 빠집니다.',
+      factsTitle: '실제로 설치하면',
+      f1t: '쓰던 구글 계정에서 돕니다', f1d: '구글 폼, 시트, 메일만 씁니다. 따로 내는 월 요금은 없습니다. 무료 구글 계정은 하루에 받는 사람 100명까지 메일을 보낼 수 있습니다.',
+      f2t: '켜고 끄기는 시트 메뉴에서 합니다', f2d: '알림을 꺼도 문의는 계속 표에 정리됩니다. 휴가 때 메일만 멈출 수 있습니다.',
+      f3t: '늦은 문의는 하루 한 번 모아서 알려 줍니다', f3d: '상태를 "답장함"으로 바꾸면 노란색이 사라지고 다음 날 메일에서도 빠집니다.',
+      footer: '가상 업체로 만든 샘플입니다',
+      people: [
+        { name: '박세찬', email: 'sc@example.com', phone: '010-0000-0000' },
+        { name: '이두리', email: 'duri@example.com', phone: '010-0000-0000' },
+        { name: '김하나', email: 'hana@example.com', phone: '010-0000-0000' }
+      ],
+      examples: [
+        { name: '정다섯', email: 'dasot@example.com', phone: '010-0000-0000', service: 1, message: '24평이고 다음 달 초에 들어갑니다.' },
+        { name: '이두리', email: 'duri@example.com', phone: '010-0000-0000', service: 0, message: '지난번 문의에 이어 정기 청소도 궁금합니다.' }
+      ]
+    },
+    en: {
+      docTitle: 'How an inquiry gets sorted and emailed',
+      title: 'Each inquiry lands in one sheet and emails you both',
+      demo: 'This is a demo of how it works. Nothing is really sent.',
+      business: 'Duo Home Cleaning', formTitle: 'Duo Home Cleaning quote request',
+      lName: 'Name', lPhone: 'Phone', lEmail: 'Email', lEmailOpt: 'Email (optional)', lService: 'Service wanted',
+      lMessage: 'Message', lMessageOpt: 'Message (optional)', lRepeat: 'Note',
+      pick: 'Choose one', services: ['Regular cleaning', 'Move-in cleaning', 'Window cleaning'],
+      send: 'Send inquiry', fill: 'Fill in an example', phoneHint: '(614) 555-0100',
+      eName: 'Enter a name.', ePhone: 'Enter a phone number with 10 digits.', eEmail: 'Check the email address.', eService: 'Choose a service.',
+      said: 'A new row was added at the bottom of the sheet. This is a sample, so nothing was really sent.', check: 'Check the marked fields.',
+      listTitle: 'Inquiries sheet', alerts: 'Email alerts', later: 'Skip ahead one day', reset: 'Start over',
+      hWho: 'Name', hContact: 'Contact', hWhen: 'Received', hState: 'Status',
+      status: { 'new': 'New', replied: 'Replied', booked: 'Booked', canceled: 'Canceled' },
+      stateOf: function (n) { return 'Status for ' + n; },
+      repeat: function (n) { return 'Same contact, no. ' + n; },
+      waited: function (h) { return h >= 48 ? Math.floor(h / 24) + ' days ago' : Math.floor(h) + ' hours ago'; },
+      keyLate: 'No reply after 24 hours', keyBooked: 'Booked',
+      mailTitle: 'The email you both get', to: 'To', subject: 'Subject',
+      mailEmpty: 'Send an inquiry and the email you would both get shows up here.',
+      mailOff: 'Alerts are off, so no email went out. The inquiry is still in the sheet.',
+      mailNoLate: 'A day has passed. No replies are late, so no email went out.',
+      mailNoLateOff: 'A day has passed. Alerts are off, so no email went out.',
+      newSubject: function (n, s) { return 'New inquiry: ' + n + ' / ' + s; }, newTitle: 'You have a new inquiry',
+      lateSubject: function (n) { return n === 1 ? '1 inquiry is waiting for a reply' : n + ' inquiries are waiting for a reply'; }, lateTitle: 'Still marked "New" after 24 hours',
+      lateHint: 'Already replied? Change the status in the sheet and it drops off this list.',
+      factsTitle: 'Once it is installed',
+      f1t: 'It runs in your own Google account', f1d: 'It uses Google Forms, Sheets and email only, with no extra monthly fee. A free Google account can email up to 100 recipients a day.',
+      f2t: 'You turn it on and off from the sheet menu', f2d: 'With alerts off, inquiries are still sorted. You can stop just the emails while you are away.',
+      f3t: 'Late replies come in one daily email', f3d: 'Change the status to "Replied" and the yellow goes away. It also drops off the next day’s email.',
+      footer: 'Sample page for a fictional company',
+      people: [
+        { name: 'Priya Nair', email: 'priya@example.com', phone: '(614) 555-0112' },
+        { name: 'Marcus Bell', email: 'marcus@example.com', phone: '(614) 555-0111' },
+        { name: 'Dana Whitlow', email: 'dana@example.com', phone: '(614) 555-0110' }
+      ],
+      examples: [
+        { name: 'Owen Hartley', email: 'owen@example.com', phone: '(614) 555-0113', service: 1, message: 'Two bedrooms. We get the keys on the 3rd.' },
+        { name: 'Marcus Bell', email: 'marcus@example.com', phone: '(614) 555-0111', service: 0, message: 'Following up. Could you also quote weekly cleaning?' }
+      ]
+    }
+  };
+  var HOUR = 3600000, LATE = 24, OWNERS = 'owner1@example.com, owner2@example.com';
+  var $ = function (id) { return document.getElementById(id); };
+  var lang, rows, mail, skipped, alertsOn, nextExample, nextId, shownErrors = {}, saidKey = '';
+  var started = Date.now();
+
+  function start() {
+    rows = [
+      { id: 1, person: 0, time: started - 52 * HOUR, service: 2, status: 'booked', repeat: 1 },
+      { id: 2, person: 1, time: started - 30 * HOUR, service: 1, status: 'new', repeat: 1 },
+      { id: 3, person: 2, time: started - 5 * HOUR, service: 0, status: 'replied', repeat: 1 }
+    ];
+    mail = { kind: 'empty' }; skipped = 0; alertsOn = true; nextExample = 0; nextId = 4; saidKey = '';
+  }
+  function t() { return T[lang]; }
+  function now() { return Date.now() + skipped * 24 * HOUR; }
+  function who(r) { return r.person === undefined ? r : t().people[r.person]; }
+  function waitedHours(r) { return (now() - r.time) / HOUR; }
+  function isLate(r) { return r.status === 'new' && waitedHours(r) > LATE; }
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text !== undefined && text !== null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function clock(ms) {
+    return new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(ms);
+  }
+
+  function drawRows(arrivedId) {
+    var box = $('rows');
+    box.textContent = '';
+    rows.forEach(function (r) {
+      var p = who(r), late = isLate(r);
+      var tr = el('tr', null, (late ? 'late' : r.status) + (r.id === arrivedId ? ' arrive' : ''));
+      tr.id = 'row-' + r.id;
+      tr.setAttribute('role', 'row');
+      var name = el('td', p.name, 'who');
+      if (r.repeat > 1) name.append(el('small', t().repeat(r.repeat)));
+      var contact = el('td', p.phone, 'contact');
+      if (p.email) contact.append(el('small', p.email));
+      var when = el('td', clock(r.time), 'when');
+      if (late) when.append(el('small', t().waited(waitedHours(r))));
+      var state = el('td', null, 'state');
+      var select = el('select');
+      select.setAttribute('aria-label', t().stateOf(p.name));
+      Object.keys(t().status).forEach(function (code) {
+        var o = el('option', t().status[code]);
+        o.value = code; o.selected = code === r.status;
+        select.append(o);
+      });
+      select.addEventListener('change', function () {
+        r.status = select.value;
+        drawRows();
+        document.querySelector('#row-' + r.id + ' select').focus();
+      });
+      state.append(select);
+      // 폰에서는 이름과 시각이 한 줄, 연락처와 서비스가 다음 줄에 놓인다
+      [name, contact, el('td', t().services[r.service], 'service'), when, state].forEach(function (td) {
+        td.setAttribute('role', 'cell');
+        tr.append(td);
+      });
+      box.append(tr);
+    });
+  }
+
+  function pair(label, value) {
+    var d = el('div');
+    d.append(el('dt', label), el('dd', value));
+    return d;
+  }
+  function drawMail() {
+    var box = $('mail'), x = t();
+    box.textContent = '';
+    if (mail.kind !== 'new' && mail.kind !== 'late') {
+      box.append(el('p', x[{ empty: 'mailEmpty', off: 'mailOff', noLate: 'mailNoLate', noLateOff: 'mailNoLateOff' }[mail.kind]], 'empty'));
+      return;
+    }
+    var subject, title, lines;
+    if (mail.kind === 'new') {
+      var r = mail.row, p = who(r);
+      subject = x.newSubject(p.name, x.services[r.service]);
+      title = x.newTitle;
+      lines = [[x.lName, p.name], [x.lPhone, p.phone], [x.lEmail, p.email], [x.lService, x.services[r.service]], [x.lMessage, r.message]];
+      if (r.repeat > 1) lines.push([x.lRepeat, x.repeat(r.repeat)]);
+      lines = lines.filter(function (l) { return l[1]; });
+    } else {
+      subject = x.lateSubject(mail.items.length);
+      title = x.lateTitle;
+      lines = mail.items.map(function (i) {
+        var q = who(i.row);
+        return [q.name, [q.phone, x.services[i.row.service], x.waited(i.hours)].join(', ')];
+      });
+    }
+    var head = el('dl', null, 'head');
+    head.append(pair(x.to, OWNERS), pair(x.subject, '[' + x.business + '] ' + subject));
+    var body = el('div', null, 'body'), list = el('dl', null, 'lines');
+    lines.forEach(function (l) { list.append(pair(l[0], l[1])); });
+    body.append(el('strong', title), list);
+    if (mail.kind === 'late') body.append(el('p', x.lateHint));
+    box.append(head, body);
+  }
+
+  function drawErrors() {
+    ['name', 'phone', 'email', 'service'].forEach(function (k) {
+      var input = $('f-' + k), out = $('e-' + k), key = shownErrors[k];
+      out.hidden = !key;
+      out.textContent = key ? t()[key] : '';
+      if (key) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    });
+  }
+  function drawText() {
+    var x = t();
+    document.documentElement.lang = lang;
+    document.title = x.docTitle;
+    document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = x[n.getAttribute('data-t')]; });
+    document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    $('f-phone').placeholder = x.phoneHint;
+    var select = $('f-service'), old = select.value;
+    select.textContent = '';
+    [x.pick].concat(x.services).forEach(function (s, i) {
+      var o = el('option', s); o.value = i ? String(i - 1) : ''; select.append(o);
+    });
+    select.value = old;
+  }
+  function draw(arrivedId) {
+    drawText(); drawRows(arrivedId); drawMail(); drawErrors();
+    $('alerts').setAttribute('aria-checked', String(alertsOn));
+    $('said').textContent = saidKey ? t()[saidKey] : '';
+  }
+
+  function realPhone(v) {
+    var d = String(v).replace(/\D/g, '');
+    return /^(\d)\1+$/.test(d.slice(-8)) ? '' : d;
+  }
+  function countSame(q) {
+    return rows.filter(function (r) {
+      var p = who(r);
+      return (q.email && p.email && q.email.toLowerCase() === p.email.toLowerCase()) ||
+        (realPhone(q.phone) && realPhone(q.phone) === realPhone(p.phone));
+    }).length;
+  }
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var q = {
+      name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), email: $('f-email').value.trim(),
+      service: $('f-service').value, message: $('f-message').value.trim()
+    };
+    var digits = q.phone.replace(/\D/g, '').length;
+    shownErrors = {};
+    if (!q.name) shownErrors.name = 'eName';
+    if (digits < (lang === 'ko' ? 9 : 10) || digits > 11) shownErrors.phone = 'ePhone';
+    if (q.email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;.]{2,}$/.test(q.email)) shownErrors.email = 'eEmail';
+    if (q.service === '') shownErrors.service = 'eService';
+    var first = ['name', 'phone', 'email', 'service'].filter(function (k) { return shownErrors[k]; })[0];
+    if (first) {
+      saidKey = 'check'; $('said').textContent = t().check;
+      drawErrors(); $('f-' + first).focus();
+      return;
+    }
+    var row = { id: nextId++, name: q.name, phone: q.phone, email: q.email, message: q.message, service: Number(q.service), time: now(), status: 'new', repeat: countSame(q) + 1 };
+    rows.push(row);
+    mail = alertsOn ? { kind: 'new', row: row } : { kind: 'off' };
+    saidKey = 'said';
+    ev.target.reset();
+    draw(row.id);
+    if (window.innerWidth < 1200) {
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('row-' + row.id).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+  $('fill').addEventListener('click', function () {
+    var x = t().examples[nextExample++ % 2];
+    $('f-name').value = x.name; $('f-phone').value = x.phone; $('f-email').value = x.email;
+    $('f-service').value = String(x.service); $('f-message').value = x.message;
+    shownErrors = {}; saidKey = ''; $('said').textContent = ''; drawErrors();
+  });
+  $('alerts').addEventListener('click', function () {
+    alertsOn = !alertsOn;
+    $('alerts').setAttribute('aria-checked', String(alertsOn));
+  });
+  $('later').addEventListener('click', function () {
+    skipped++;
+    var late = rows.filter(isLate).map(function (r) { return { row: r, hours: waitedHours(r) }; });
+    mail = !alertsOn ? { kind: 'noLateOff' } : late.length ? { kind: 'late', items: late } : { kind: 'noLate' };
+    drawRows(); drawMail();
+  });
+  $('reset').addEventListener('click', function () {
+    start(); shownErrors = {}; $('form').reset(); draw();
+  });
+  document.querySelectorAll('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); draw(); });
+  });
+
+  // 주소 끝에 #en 또는 #ko 를 붙이면 그 언어로 열린다. 없으면 보는 사람 기기의 언어를 따른다
+  var asked = location.hash.slice(1);
+  lang = T[asked] ? asked : (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en');
+  start();
+  draw();
+})();
+</script>
+</body>
+</html>

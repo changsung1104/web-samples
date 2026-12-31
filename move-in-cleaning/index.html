@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>
+/* ==========================================================================
+   사장님이 고치는 곳은 여기 한 군데입니다.
+   숫자만 바꾸면 계산기, 견적서, 기준표, 요청서가 함께 바뀝니다.
+   값은 [가장 적을 때, 가장 많을 때] 순서이고 단위는 원입니다.
+   지금 적힌 숫자는 전부 샘플 값입니다.
+   진짜 값을 넣은 뒤 "샘플값표시"를 false 로 바꾸면 샘플 표시가 사라집니다.
+   ========================================================================== */
+const 설정 = {
+  샘플값표시: true,
+  업체이름: "반짝입주청소",
+  전화: "010-0000-0000",
+  메일: "hello@example.com",
+
+  평수: { 최소: 5, 최대: 60, 처음: 24 },
+  평당값: { 새집: [11000, 13000], 살던집: [13000, 16000] },
+  가장작은값: [180000, 220000],          // 작은 집이라도 이 값부터 시작
+
+  기본포함: { 방: 3, 욕실: 1, 베란다: 1 },   // 기본 값에 들어 있는 개수
+  고를수있는최대: { 방: 6, 욕실: 4, 베란다: 4 },
+  하나더: { 방: [10000, 15000], 욕실: [30000, 40000], 베란다: [15000, 20000] },
+
+  주말: [20000, 30000],                  // 토요일, 일요일
+  예약: { 며칠뒤부터: 1, 며칠안까지: 180 },
+
+  // 손님이 직접 고르는 추가 항목. 집: "살던집" 을 적으면 살던 집일 때만 보입니다.
+  추가항목: [
+    { 이름표: "load",    이름: "남은 짐이나 가구가 있음",     설명: "옮겨 가며 닦아야 합니다",             값: [20000, 50000] },
+    { 이름표: "sticker", 이름: "스티커나 시트지 자국",        설명: "약품으로 불려서 떼어 냅니다",         값: [20000, 50000] },
+    { 이름표: "mold",    이름: "곰팡이가 핀 벽이나 베란다",   설명: "닦아 내는 것까지, 도배는 빠집니다",   값: [30000, 60000] },
+    { 이름표: "stairs",  이름: "엘리베이터 없는 3층 이상",    설명: "장비를 들고 오르내립니다",            값: [20000, 30000] },
+    { 이름표: "fridge",  이름: "냉장고 안 청소",              설명: "선반을 빼서 따로 씻습니다",           값: [30000, 40000] },
+    { 이름표: "pet",     이름: "반려동물과 살던 집",          설명: "틈새 털을 한 번 더 빨아들입니다",     값: [20000, 40000], 집: "살던집" }
+  ],
+
+  // 돈을 더 받지 않는 경우. 언제: "늘", "기본개수", "새집", "살던집", "평일", "손없는날"
+  안붙는경우: [
+    { 이름표: "in-basic", 이름: "방 3개, 욕실 1개, 베란다 1곳까지", 설명: "기본 값에 들어 있습니다",                   언제: "기본개수" },
+    { 이름표: "in-new",   이름: "새집 공사 먼지와 보호 비닐 떼기",  설명: "새집 평당 값에 들어 있습니다",              언제: "새집" },
+    { 이름표: "in-old",   이름: "주방 기름때와 욕실 물때",          설명: "살던 집 평당 값에 들어 있습니다",           언제: "살던집" },
+    { 이름표: "in-week",  이름: "평일, 평일에 낀 공휴일",           설명: "공휴일이라도 토·일이 아니면 같은 값입니다", 언제: "평일" },
+    { 이름표: "in-son",   이름: "손 없는 날",                       설명: "토·일과 겹치면 주말 값만 받습니다",         언제: "손없는날" },
+    { 이름표: "in-frame", 이름: "창틀, 방충망, 싱크대와 붙박이장 안", 설명: "어느 집이든 합니다",                      언제: "늘" },
+    { 이름표: "in-tool",  이름: "세제, 사다리, 청소 장비",          설명: "저희가 가져갑니다",                         언제: "늘" },
+    { 이름표: "in-time",  이름: "예상보다 오래 걸렸을 때",          설명: "시간으로 돈을 더 받지 않습니다",            언제: "늘" }
+  ]
+};
+/* ===================== 고치는 곳은 여기까지입니다 ===================== */
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반짝입주청소 | 더 붙는 돈까지 미리 보는 입주청소 견적</title>
+<meta name="theme-color" content="#17543c">
+<meta name="description" content="평수와 방, 욕실, 날짜를 고르면 입주청소 예상 값이 바로 나옵니다. 돈이 더 붙는 경우와 안 붙는 경우를 표로 보여 주는 가상 업체 샘플입니다.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='8' fill='%2314523b'/%3E%3Crect x='3' y='15' width='26' height='11' fill='%23ffd84a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 노란색은 "내 견적에 더 붙은 줄"에만 쓴다. 다른 꾸밈에는 쓰지 않는다(상표의 수세미만 예외). */
+:root {
+  --green: #14523b;
+  --green-deep: #0e3d2c;
+  --sponge: #ffd84a;
+  --mark: #ffe278;
+  --mint: #dcefe3;
+  --ink: #17231d;
+  --sub: #48584f;
+  --line: #c6d2cb;
+  --control: #6f8278;
+  --bg: #f1f5f2;
+  --paper: #ffffff;
+  --red: #ad2419;
+  --display: "Do Hyeon", "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding: 24px 0 104px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.6 var(--body);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+h2 { font-size: 32px; line-height: 1.2; }
+h3 { font-size: 18px; font-weight: 700; line-height: 1.4; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--green); text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 20px; top: -80px; z-index: 20; padding: 12px 16px; background: var(--paper); color: var(--ink); }
+.skip:focus { top: 8px; }
+.sub { color: var(--sub); }
+.num { font-variant-numeric: tabular-nums; }
+.wide { width: min(1128px, 100% - 40px); margin-inline: auto; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 12px 24px; border: 2px solid var(--green); border-radius: 8px;
+  background: var(--green); color: #fff; font-weight: 700; text-decoration: none;
+  transition: background-color .15s var(--ease), transform .15s var(--ease);
+}
+.btn:hover { background: var(--green-deep); }
+.btn:active { transform: scale(.98); }
+.btn.quiet { background: transparent; color: var(--green); }
+.btn.quiet:hover { background: var(--mint); }
+
+/* 머리 */
+.top { background: var(--green); color: #fff; }
+.top .wide { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 12px; font: 400 22px/1 var(--display); }
+.brand svg { flex: none; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 500; }
+.top :focus-visible, .hero :focus-visible { outline-color: #fff; }
+
+/* 첫 화면: 초록 바탕, 글, 고르는 칸, 견적서 */
+.estimate { display: grid; grid-template-columns: 20px minmax(0, 1fr) 20px; }
+.band { grid-column: 1 / -1; grid-row: 1; background: var(--green); }
+.hero { grid-column: 2; grid-row: 1; padding: 32px 0 40px; color: #fff; }
+.hero h1 { font-size: clamp(36px, 10.4vw, 60px); line-height: 1.12; letter-spacing: -.01em; }
+.hero p { max-width: 34em; margin-top: 16px; font-size: 17px; }
+.picks { grid-column: 2; grid-row: 2; padding: 32px 0 40px; }
+.sheet { grid-column: 2; grid-row: 3; }
+
+.pick { padding: 24px 0; border-top: 1px solid var(--line); }
+.pick.first { margin-top: 8px; border-top: 0; }
+.pick > legend, .pick > .label { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.pick > legend + *, .pick > .label + * { clear: both; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.two label { position: relative; display: block; }
+.two input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.two span { display: grid; align-content: center; min-height: 72px; padding: 12px 16px; border: 2px solid var(--control); border-radius: 8px; background: var(--paper); font-weight: 700; line-height: 1.35; }
+.two small { font-size: 14px; font-weight: 400; color: var(--sub); }
+.two input:checked + span { border-color: var(--green); background: var(--green); color: #fff; }
+.two input:checked + span small { color: #fff; }
+.two input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.size { display: flex; align-items: center; gap: 12px; }
+.size input[type=number] {
+  width: 104px; min-height: 56px; padding: 4px 12px; border: 2px solid var(--control); border-radius: 8px; background: var(--paper);
+  font: 400 30px/1 var(--display); text-align: right; -moz-appearance: textfield; appearance: textfield;
+}
+.size input::-webkit-outer-spin-button, .size input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.slide { display: block; width: 100%; height: 44px; margin: 8px 0 0; accent-color: var(--green); cursor: pointer; }
+.hint { font-size: 15px; color: var(--sub); }
+
+.count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+.count + .count { border-top: 1px solid var(--line); }
+.count b { display: block; font-weight: 500; line-height: 1.4; }
+.count small { display: block; font-size: 14px; line-height: 1.4; color: var(--sub); }
+.count small.on { width: fit-content; padding: 0 4px; margin-left: -4px; background: var(--mark); color: var(--ink); }
+.step { display: grid; grid-template-columns: 44px 44px 44px; flex: none; align-items: center; border: 2px solid var(--control); border-radius: 8px; background: var(--paper); }
+.step button { height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; font-size: 22px; line-height: 1; color: var(--green); }
+.step button:hover { background: var(--mint); }
+.step button[aria-disabled=true] { color: #93a29a; cursor: default; background: transparent; }
+.step output { text-align: center; font: 400 22px/1 var(--display); }
+
+.field { display: block; width: 100%; min-width: 0; max-width: 400px; min-height: 52px; padding: 8px 12px; border: 2px solid var(--control); border-radius: 8px; background: var(--paper); }
+.field[aria-invalid=true] { border-color: var(--red); }
+.after { margin-top: 8px; }
+.err { margin-top: 8px; font-size: 15px; font-weight: 500; color: var(--red); }
+
+.opt { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; cursor: pointer; }
+.opt + .opt { border-top: 1px solid var(--line); }
+.opt input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--green); }
+.opt .what { flex: 1; min-width: 0; line-height: 1.4; }
+.opt b { font-weight: 500; }
+.opt small { display: block; font-size: 14px; color: var(--sub); }
+.opt .cost { flex: none; padding: 0 4px; font-size: 14px; text-align: right; }
+.opt .cost span { display: block; }
+.opt:has(input:checked) .cost { background: var(--mark); }
+
+/* 견적서 */
+.paper { position: relative; padding: 24px 20px; border: 2px solid var(--green-deep); background: var(--paper); color: var(--ink); }
+.paper h2 { font-size: 24px; }
+.stamp { position: absolute; top: 16px; right: 16px; padding: 4px 8px; border: 2px solid var(--red); border-radius: 4px; color: var(--red); font-size: 15px; font-weight: 700; line-height: 1.3; transform: rotate(-6deg); }
+.total { margin: 16px 0; font: 400 clamp(30px, 8.6vw, 38px)/1.15 var(--display); }
+.total span { display: inline-block; white-space: nowrap; }
+.paper .btn { width: 100%; }
+.lines { margin-top: 20px; border-top: 2px solid var(--ink); }
+.lines li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.lines li.extra { background: var(--mark); }
+.lines a { color: inherit; }
+.lines .won { flex: none; text-align: right; white-space: nowrap; }
+.paper .hint { margin-top: 12px; }
+
+/* 기준표 */
+.rules { padding: 72px 0 0; }
+.rules .intro { max-width: 38em; margin-top: 12px; }
+.tables { display: grid; gap: 40px; margin-top: 32px; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border-top: 3px solid var(--ink); }
+caption { padding-bottom: 12px; text-align: left; font-size: 20px; font-weight: 700; }
+thead th:last-child { text-align: right; white-space: nowrap; }
+thead th:last-child [data-sample] { display: block; }
+thead th { padding: 8px 12px; font-size: 14px; font-weight: 500; text-align: left; color: var(--sub); border-bottom: 1px solid var(--ink); }
+thead th:last-child { text-align: right; }
+tbody th, tbody td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; text-align: left; line-height: 1.45; }
+tbody th b { display: block; font-weight: 500; }
+tbody th small { display: block; margin-top: 4px; font-size: 14px; color: var(--sub); }
+tbody td { width: 1%; text-align: right; white-space: nowrap; }
+tbody td span { display: block; }
+.mine { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; }
+/* 형광펜: 왼쪽에서 오른쪽으로 한 번 그어진다 */
+tbody tr { background: linear-gradient(var(--pen, transparent), var(--pen, transparent)) no-repeat 0 0 / 0% 100%; transition: background-size .35s var(--ease); }
+.plus tbody tr { --pen: var(--mark); }
+.free tbody tr { --pen: var(--mint); }
+tbody tr.on { background-size: 100% 100%; }
+tbody tr.on small { color: var(--ink); }
+tbody tr:target { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+/* 당일에 더 나왔을 때 */
+.day { padding: 72px 0 64px; }
+.day ol { counter-reset: d; display: grid; gap: 24px; margin-top: 24px; }
+.day li { counter-increment: d; padding-left: 48px; position: relative; max-width: 34em; }
+.day li::before { content: counter(d); position: absolute; left: 0; top: 0; font: 400 36px/1 var(--display); color: var(--green); }
+.day b { display: block; font-size: 18px; line-height: 1.4; }
+
+/* 폰에서 따라다니는 값. 이 묶음이 끝나는 곳(요청 칸 앞)에서 멈추므로 입력 칸을 가리지 않는다 */
+.follow {
+  position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--green-deep);
+}
+.follow small { display: block; font-size: 13px; line-height: 1.3; color: var(--sub); }
+.follow strong { display: block; font: 400 20px/1.2 var(--display); }
+.follow strong span { display: inline-block; white-space: nowrap; }
+.follow .btn { flex: none; min-height: 48px; padding: 8px 16px; }
+
+/* 견적 요청 */
+.ask { background: var(--paper); border-top: 1px solid var(--line); padding: 64px 0 72px; }
+.askgrid { display: grid; gap: 32px; }
+.now { padding: 16px 0 0; }
+.now strong { display: block; font: 400 28px/1.2 var(--display); }
+.now strong span { display: inline-block; white-space: nowrap; }
+.f { margin-bottom: 24px; }
+.f > label { display: block; margin-bottom: 8px; font-weight: 700; }
+label.agree { display: flex !important; gap: 12px; align-items: center; min-height: 44px; font-weight: 500; cursor: pointer; }
+.agree input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--green); }
+details { margin-top: 4px; font-size: 15px; color: var(--sub); }
+summary { display: flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.slip { max-width: 640px; }
+.slip h2:focus { outline: none; }
+.slip dl { margin-top: 20px; border-top: 2px solid var(--ink); }
+.slip dl div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.slip dt { color: var(--sub); }
+.slip dd { font-weight: 500; white-space: pre-line; }
+.notice { margin-top: 20px; font-weight: 700; color: var(--red); }
+
+footer { padding: 32px 0 40px; background: var(--green-deep); color: #fff; font-size: 15px; }
+footer .wide { display: grid; gap: 8px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 20px; color: #fff; }
+footer :focus-visible { outline-color: #fff; }
+footer small { font-size: 14px; }
+
+@media (min-width: 640px) {
+  .day ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .day li { padding: 48px 0 0; }
+  .paper { padding: 28px; }
+}
+@media (min-width: 1024px) {
+  html { scroll-padding: 32px 0; }
+  .estimate { grid-template-columns: minmax(20px, 1fr) minmax(0, 624px) 64px minmax(0, 440px) minmax(20px, 1fr); }
+  .hero { padding: 48px 0 64px; }
+  .sheet { grid-column: 4; grid-row: 1 / 3; }
+  .paper { position: sticky; top: 24px; margin: 48px 0 40px; }
+  .follow { display: none; }
+  .tables { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .askgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 64px; }
+  h2 { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#picks">견적 고르기로 바로 가기</a>
+
+<header class="top">
+  <div class="wide">
+    <!-- 로고가 있으면 이 svg 자리에 넣습니다 -->
+    <div class="brand">
+      <svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path fill="#fff" d="M0 0h28v8H0z"/><path fill="#ffd84a" d="M0 8h28v12H0z"/><g fill="#14523b"><circle cx="6" cy="13" r="1.4"/><circle cx="13" cy="16" r="1.2"/><circle cx="20" cy="12.5" r="1.5"/></g></svg>
+      <span data-biz="업체이름">반짝입주청소</span>
+    </div>
+    <a href="#rules">더 붙는 돈 보기</a>
+  </div>
+</header>
+
+<main>
+  <div class="flow">
+    <section class="estimate" aria-label="입주청소 예상 견적">
+      <div class="band"></div>
+
+      <div class="hero">
+        <h1>당일에 더 붙는 돈, 미리 다 적어 뒀습니다</h1>
+        <p>집을 고르면 예상 값이 바로 나옵니다. 값이 왜 늘었는지는 기준표에 노란 줄로 표시되고, 표에 없는 돈은 받지 않습니다.</p>
+      </div>
+
+      <form class="picks" id="picks" novalidate>
+        <h2>어떤 집인가요</h2>
+        <noscript><p class="err">값을 계산하려면 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+
+        <fieldset class="pick first">
+          <legend>새집인가요, 살던 집인가요</legend>
+          <div class="two">
+            <label><input type="radio" name="home" value="새집" checked><span>새집<small>공사 끝난 첫 입주</small></span></label>
+            <label><input type="radio" name="home" value="살던집"><span>살던 집<small>이사 나간 뒤 청소</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="pick">
+          <label class="label" for="size">평수</label>
+          <div class="size">
+            <input type="number" id="size" inputmode="numeric" step="1" aria-describedby="size-hint size-err">
+            <span>평 <span class="hint num" id="size-m2"></span></span>
+          </div>
+          <input class="slide" type="range" id="size-slide" step="1" aria-label="평수 밀어서 고르기">
+          <p class="hint" id="size-hint">관리비 고지서에 적힌 공급면적 기준입니다.</p>
+          <p class="err" id="size-err" hidden></p>
+        </div>
+
+        <fieldset class="pick">
+          <legend>방, 욕실, 베란다</legend>
+          <div id="counts"></div>
+        </fieldset>
+
+        <div class="pick">
+          <label class="label" for="date">청소할 날짜</label>
+          <input class="field" type="date" id="date" aria-describedby="date-hint date-err">
+          <p class="hint after" id="date-hint"></p>
+          <p class="err" id="date-err" hidden></p>
+        </div>
+
+        <fieldset class="pick">
+          <legend>해당되는 것만 골라 주세요</legend>
+          <div id="opts"></div>
+        </fieldset>
+      </form>
+
+      <div class="sheet">
+        <div class="paper" id="sheet">
+          <h2>예상 견적서</h2>
+          <div class="stamp" data-sample>샘플 값</div>
+          <p class="total num" data-total></p>
+          <a class="btn" href="#request">이 값으로 견적 요청</a>
+          <ul class="lines num" id="lines"></ul>
+          <p class="hint">노란 줄은 더 붙은 값입니다. 누르면 기준표의 그 줄로 갑니다.</p>
+        </div>
+        <p class="sr" id="live" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="rules wide" id="rules">
+      <h2>돈이 더 붙는 경우, 안 붙는 경우</h2>
+      <p class="intro sub">위에서 고른 집에 해당하는 줄은 색이 칠해집니다. 계산기와 이 표는 같은 숫자를 씁니다.</p>
+      <div class="tables">
+        <table class="plus num">
+          <caption>더 붙습니다</caption>
+          <thead><tr><th scope="col">경우</th><th scope="col">더 받는 값<span data-sample> (샘플)</span></th></tr></thead>
+          <tbody id="plus"></tbody>
+        </table>
+        <table class="free">
+          <caption>안 붙습니다</caption>
+          <thead><tr><th scope="col">경우</th><th scope="col">더 받는 값</th></tr></thead>
+          <tbody id="free"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="day wide">
+      <h2>당일에 미처 말 못 한 게 나오면</h2>
+      <ol>
+        <li><b>청소 전에 사진부터</b>시작하기 전에 집을 한 바퀴 돌고, 더 붙을 만한 곳은 사진으로 보여 드립니다.</li>
+        <li><b>값은 위 표 그대로</b>현장에서 새로 부르는 값은 없습니다. 같은 표에서 같이 찾아봅니다.</li>
+        <li><b>하겠다고 하신 것만</b>안 하신다고 하면 그 부분만 빼고 청소하고, 돈도 받지 않습니다.</li>
+      </ol>
+    </section>
+
+    <div class="follow">
+      <div><small>지금 예상 값<span data-sample> (샘플 값)</span></small><strong class="num" data-total></strong></div>
+      <a class="btn" href="#request">견적 요청</a>
+    </div>
+  </div>
+
+  <section class="ask" id="request">
+    <div class="wide">
+      <div class="askgrid" id="ask-form">
+        <div>
+          <h2>견적 요청</h2>
+          <p class="sub after">위에서 고른 내용이 요청서에 같이 들어갑니다.</p>
+          <div class="now"><span class="sub">지금 예상 값<span data-sample> (샘플 값)</span></span><strong class="num" data-total></strong></div>
+          <a href="#picks" class="agree">고른 내용 다시 보기</a>
+        </div>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="name">이름</label>
+            <input class="field" id="name" type="text" autocomplete="name" maxlength="30" aria-describedby="name-err">
+            <p class="err" id="name-err" hidden></p>
+          </div>
+          <div class="f">
+            <label for="phone">휴대폰 번호</label>
+            <input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" aria-describedby="phone-err">
+            <p class="err" id="phone-err" hidden></p>
+          </div>
+          <div class="f">
+            <label for="date2">청소할 날짜</label>
+            <input class="field" id="date2" type="date" aria-describedby="date2-hint date2-err">
+            <p class="hint after" id="date2-hint">위에서 고른 날짜와 같이 바뀝니다.</p>
+            <p class="err" id="date2-err" hidden></p>
+          </div>
+          <div class="f">
+            <label class="agree" for="agree"><input id="agree" type="checkbox" aria-describedby="agree-err"><span>개인정보 수집과 이용에 동의합니다 (필수)</span></label>
+            <details>
+              <summary>무엇을 받아서 어디에 쓰나요</summary>
+              <!-- 진짜로 쓸 때는 보관 기간과 업체 정보를 사장님 것으로 바꿔 주세요 -->
+              <p>이름, 휴대폰 번호, 청소 날짜를 견적 답장에만 씁니다. 답장이 끝나면 3개월 안에 지웁니다. 동의하지 않아도 되지만 그러면 온라인 견적 요청은 할 수 없고 전화로 물어보셔야 합니다.</p>
+            </details>
+            <p class="err" id="agree-err" hidden></p>
+          </div>
+          <button class="btn" type="submit">견적 요청서 만들기</button>
+          <p class="hint after">샘플이라 실제로 전송되지 않습니다.</p>
+        </form>
+      </div>
+
+      <div class="slip" id="slip" hidden>
+        <h2 tabindex="-1" id="slip-title">견적 요청서</h2>
+        <p class="notice">샘플이라 실제로 전송되지 않습니다. 적은 내용은 이 화면에만 있고 창을 닫으면 사라집니다.</p>
+        <dl id="slip-list" class="num"></dl>
+        <div class="actions">
+          <button class="btn" type="button" id="copy">요청서 글로 복사</button>
+          <button class="btn quiet" type="button" id="edit">내용 고치기</button>
+        </div>
+        <p class="hint after" id="copy-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <!-- 진짜로 쓸 때는 여기에 상호, 대표자, 사업자등록번호, 주소, 개인정보처리방침 링크를 넣습니다 -->
+    <strong data-biz="업체이름">반짝입주청소</strong>
+    <div><a id="tel" href="tel:01000000000">010-0000-0000</a><a id="mail" href="mailto:hello@example.com">hello@example.com</a></div>
+    <small>가상 업체로 만든 샘플입니다</small>
+  </div>
+</footer>
+
+<script>
+/* ---------- 계산과 검사 (화면과 상관없이 따로 시험할 수 있는 부분) ---------- */
+const 요일 = ["일", "월", "화", "수", "목", "금", "토"];
+
+function won(n) { return n.toLocaleString("ko-KR"); }
+function wonRange(v) { return v[0] === v[1] ? won(v[0]) + "원" : won(v[0]) + "~" + won(v[1]) + "원"; }
+
+// "2027-03-05" 를 날짜로. 2월 30일처럼 없는 날은 null
+function readDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
+}
+function dateText(d) { return d.toISOString().slice(0, 10); }
+function addDays(s, n) { return dateText(new Date(readDate(s).getTime() + n * 864e5)); }
+function niceDate(s) { const d = readDate(s); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${요일[d.getUTCDay()]})`; }
+function isWeekend(s) { const d = readDate(s); return !!d && (d.getUTCDay() === 0 || d.getUTCDay() === 6); }
+
+// 손 없는 날: 음력 날짜 끝자리가 9 또는 0. 음력을 모르는 옛 브라우저에서는 표시하지 않는다
+function isSonDay(s) {
+  const d = readDate(s);
+  if (!d) return false;
+  try {
+    const f = new Intl.DateTimeFormat("en-u-ca-dangi", { day: "numeric", timeZone: "UTC" });
+    if (f.resolvedOptions().calendar !== "dangi") return false;
+    const day = parseInt(f.formatToParts(d).find(p => p.type === "day").value, 10);
+    return day % 10 === 9 || day % 10 === 0;
+  } catch (e) { return false; }
+}
+
+function checkSize(v, c = 설정) {
+  const n = Number(v);
+  if (String(v).trim() === "" || !Number.isInteger(n)) return "평수를 숫자로 적어 주세요.";
+  if (n < c.평수.최소) return `${c.평수.최소}평부터 계산할 수 있습니다.`;
+  if (n > c.평수.최대) return `${c.평수.최대}평이 넘는 집은 직접 보고 값을 정합니다.`;
+  return "";
+}
+function checkDate(s, today, c = 설정) {
+  if (!s) return "청소할 날짜를 골라 주세요.";
+  if (!readDate(s)) return "달력에 없는 날짜입니다. 다시 골라 주세요.";
+  const first = addDays(today, c.예약.며칠뒤부터), last = addDays(today, c.예약.며칠안까지);
+  if (s < first) return `${niceDate(first)}부터 고를 수 있습니다.`;
+  if (s > last) return `${niceDate(last)}까지 고를 수 있습니다.`;
+  return "";
+}
+function checkName(v) {
+  const s = String(v).trim();
+  if (!s) return "이름을 적어 주세요.";
+  if (s.length < 2 || s.length > 20) return "이름은 2자에서 20자 사이로 적어 주세요.";
+  if (!/^[가-힣a-zA-Z][가-힣a-zA-Z .'-]*$/.test(s)) return "이름은 한글이나 영문으로 적어 주세요.";
+  return "";
+}
+// 띄어쓰기, 점, 괄호, +82 를 정리해서 010-1234-5678 로. 형식이 아니면 ""
+function cleanPhone(v) {
+  let s = String(v).trim();
+  if (/[^\d\s().+-]/.test(s)) return "";
+  s = s.replace(/[\s().-]/g, "").replace(/^\+82(0?)/, "0");
+  return /^010\d{8}$/.test(s) ? `${s.slice(0, 3)}-${s.slice(3, 7)}-${s.slice(7)}` : "";
+}
+function checkPhone(v) {
+  if (!String(v).trim()) return "휴대폰 번호를 적어 주세요.";
+  return cleanPhone(v) ? "" : "010으로 시작하는 11자리 번호로 적어 주세요.";
+}
+
+/* 예상 값. 돌려주는 것: 합계 [적게, 많게], 견적서 줄, 색칠할 기준표 줄 */
+function estimate(q, c = 설정) {
+  const lines = [], on = [];
+  const per = c.평당값[q.home];
+  const byArea = per.map(p => p * q.size);
+  const base = byArea.map((v, i) => Math.max(v, c.가장작은값[i]));
+  const small = base[0] !== byArea[0] || base[1] !== byArea[1];
+  lines.push({ text: `${q.home === "새집" ? "새집" : "살던 집"} ${q.size}평${small ? " (작은 집 시작 값)" : ""}`, v: base, rule: small ? "min" : "", extra: false });
+  if (small) on.push("min");
+
+  for (const k of ["방", "욕실", "베란다"]) {
+    const more = q[k] - c.기본포함[k];
+    if (more > 0) {
+      lines.push({ text: `${k} ${more}${k === "베란다" ? "곳" : "개"} 더`, v: c.하나더[k].map(x => x * more), rule: "more-" + k, extra: true });
+      on.push("more-" + k);
+    }
+  }
+  if (q.date && isWeekend(q.date)) {
+    lines.push({ text: "토요일·일요일", v: c.주말, rule: "weekend", extra: true });
+    on.push("weekend");
+  }
+  for (const o of c.추가항목) {
+    if (q.opts.includes(o.이름표) && (!o.집 || o.집 === q.home)) {
+      lines.push({ text: o.이름, v: o.값, rule: o.이름표, extra: true });
+      on.push(o.이름표);
+    }
+  }
+  const now = {
+    늘: false,
+    기본개수: ["방", "욕실", "베란다"].every(k => q[k] <= c.기본포함[k]),
+    새집: q.home === "새집",
+    살던집: q.home === "살던집",
+    평일: !!q.date && !isWeekend(q.date),
+    손없는날: !!q.date && isSonDay(q.date)
+  };
+  for (const r of c.안붙는경우) if (now[r.언제]) on.push(r.이름표);
+  const total = [0, 1].map(i => lines.reduce((s, l) => s + l.v[i], 0));
+  return { total, lines, on };
+}
+
+/* ---------- 화면 ---------- */
+if (typeof document !== "undefined") (() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const pad = n => String(n).padStart(2, "0");
+  const t = new Date(), today = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  const q = { home: "새집", size: 설정.평수.처음, date: "", opts: [], ...설정.기본포함 };
+  const unit = k => k === "베란다" ? "곳" : "개";
+
+  /* 업체 정보와 샘플 표시 */
+  document.querySelectorAll("[data-biz]").forEach(n => n.textContent = 설정[n.dataset.biz]);
+  $("tel").textContent = 설정.전화; $("tel").href = "tel:" + 설정.전화.replace(/\D/g, "");
+  $("mail").textContent = 설정.메일; $("mail").href = "mailto:" + 설정.메일;
+  document.querySelectorAll("[data-sample]").forEach(n => n.hidden = !설정.샘플값표시);
+
+  /* 개수 고르기 */
+  for (const k of ["방", "욕실", "베란다"]) {
+    const note = el("small", { id: "note-" + k });
+    const out = el("output", { id: "out-" + k });
+    const btn = (sign, by) => {
+      const b = el("button", { type: "button", textContent: sign });
+      b.setAttribute("aria-label", `${k} ${by < 0 ? "줄이기" : "늘리기"}`);
+      b.addEventListener("click", () => {
+        const next = q[k] + by;
+        if (next < (k === "베란다" ? 0 : 1) || next > 설정.고를수있는최대[k]) return;
+        q[k] = next; draw();
+      });
+      return b;
+    };
+    const minus = btn("−", -1), plus = btn("+", 1);
+    minus.id = "minus-" + k; plus.id = "plus-" + k;
+    $("counts").append(el("div", { className: "count" }, el("div", {}, el("b", { textContent: k }), note), el("div", { className: "step" }, minus, out, plus)));
+  }
+
+  /* 추가 항목 */
+  for (const o of 설정.추가항목) {
+    const box = el("input", { type: "checkbox", value: o.이름표 });
+    box.addEventListener("change", () => { q.opts = q.opts.filter(x => x !== o.이름표); if (box.checked) q.opts.push(o.이름표); draw(); });
+    $("opts").append(el("label", { className: "opt", id: "opt-" + o.이름표 }, box,
+      el("span", { className: "what" }, el("b", { textContent: o.이름 }), el("small", { textContent: o.설명 })),
+      el("span", { className: "cost num" }, el("span", { textContent: "+" + won(o.값[0]) }), el("span", { textContent: "~" + won(o.값[1]) + "원" }))));
+  }
+
+  /* 기준표 */
+  const row = (id, name, note, cost, tag) => {
+    const mine = el("span", { className: "mine", textContent: tag, hidden: true });
+    const th = el("th", { scope: "row" }, el("b", { textContent: name }), el("small", { textContent: note }), mine);
+    return el("tr", { id: "rule-" + id }, th, el("td", {}, ...cost.map(x => el("span", { textContent: x }))));
+  };
+  const cost = v => ["+" + won(v[0]), "~" + won(v[1]) + "원"];
+  for (const k of ["방", "욕실", "베란다"])
+    $("plus").append(row("more-" + k, `${k} ${설정.기본포함[k] + 1}${unit(k)}째부터`, `하나 늘 때마다 붙습니다`, cost(설정.하나더[k]), "내 견적에 붙었습니다"));
+  $("plus").append(row("weekend", "토요일·일요일", "하루에 한 번만 붙습니다", cost(설정.주말), "내 견적에 붙었습니다"));
+  for (const o of 설정.추가항목) $("plus").append(row(o.이름표, o.이름, o.설명, cost(o.값), "내 견적에 붙었습니다"));
+  $("plus").append(row("min", "작은 집 시작 값", "평수로 계산한 값이 이보다 적으면 여기서 시작합니다", [won(설정.가장작은값[0]), "~" + won(설정.가장작은값[1]) + "원"], "내 견적은 이 값에서 시작합니다"));
+  for (const r of 설정.안붙는경우) $("free").append(row(r.이름표, r.이름, r.설명, ["0원"], "내 견적에 해당합니다"));
+
+  /* 평수 */
+  const size = $("size"), slide = $("size-slide");
+  for (const i of [size, slide]) { i.min = 설정.평수.최소; i.max = 설정.평수.최대; i.value = q.size; }
+  const showErr = (id, msg, input) => { const e = $(id); e.textContent = msg; e.hidden = !msg; if (input) input.setAttribute("aria-invalid", msg ? "true" : "false"); };
+  size.addEventListener("input", () => {
+    const m = checkSize(size.value);
+    if (!m) { q.size = Number(size.value); slide.value = q.size; showErr("size-err", "", size); draw(); }
+  });
+  size.addEventListener("change", () => {
+    const m = checkSize(size.value);
+    if (m) { showErr("size-err", `${m} 견적은 ${q.size}평으로 보여 드리고 있습니다.`, size); size.value = q.size; }
+  });
+  slide.addEventListener("input", () => { q.size = Number(slide.value); size.value = q.size; showErr("size-err", "", size); draw(); });
+
+  /* 집 종류, 날짜 */
+  document.querySelectorAll("[name=home]").forEach(r => { r.addEventListener("change", () => { q.home = r.value; draw(); }); if (r.checked) q.home = r.value; });
+  const d1 = $("date"), d2 = $("date2");
+  for (const d of [d1, d2]) {
+    d.min = addDays(today, 설정.예약.며칠뒤부터); d.max = addDays(today, 설정.예약.며칠안까지);
+    d.addEventListener("change", () => {
+      const m = d.value ? checkDate(d.value, today) : "";
+      q.date = d.value && !m ? d.value : "";
+      showErr(d.id + "-err", m, d);
+      const other = d === d1 ? d2 : d1;
+      other.value = q.date; showErr(other.id + "-err", "", other);
+      draw();
+    });
+  }
+
+  const totalNodes = v => [el("span", { textContent: won(v[0]) + "~" }), el("span", { textContent: won(v[1]) + "원" })];
+  let timer;
+  function draw() {
+    const r = estimate(q);
+    document.querySelectorAll("[data-total]").forEach(n => n.replaceChildren(...totalNodes(r.total)));
+    $("lines").replaceChildren(...r.lines.map(l => el("li", { className: l.extra ? "extra" : "" },
+      l.rule ? el("a", { href: "#rule-" + l.rule, textContent: l.text }) : el("span", { textContent: l.text }),
+      el("span", { className: "won", textContent: (l.extra ? "+" : "") + wonRange(l.v) }))));
+    document.querySelectorAll("tbody tr").forEach(tr => {
+      const on = r.on.includes(tr.id.slice(5));
+      tr.classList.toggle("on", on);
+      tr.querySelector(".mine").hidden = !on;
+    });
+    $("size-m2").textContent = `(약 ${Math.round(q.size * 3.3058)}㎡)`;
+    for (const k of ["방", "욕실", "베란다"]) {
+      const more = q[k] - 설정.기본포함[k];
+      $("out-" + k).textContent = q[k];
+      $("note-" + k).textContent = more > 0 ? "+" + wonRange(설정.하나더[k].map(x => x * more)) : `${설정.기본포함[k]}${unit(k)}까지 기본 값`;
+      $("note-" + k).classList.toggle("on", more > 0);
+      $("minus-" + k).setAttribute("aria-disabled", q[k] <= (k === "베란다" ? 0 : 1));
+      $("plus-" + k).setAttribute("aria-disabled", q[k] >= 설정.고를수있는최대[k]);
+    }
+    for (const o of 설정.추가항목) $("opt-" + o.이름표).hidden = !!o.집 && o.집 !== q.home;
+    $("date-hint").textContent = !q.date ? "아직 안 골랐다면 평일 값으로 보여 드립니다."
+      : `${niceDate(q.date)}. ${isWeekend(q.date) ? "주말이라 " + wonRange(설정.주말) + "이 붙습니다." : "평일이라 더 붙지 않습니다."}${isSonDay(q.date) ? " 손 없는 날이지만 그것 때문에 더 받지는 않습니다." : ""}`;
+    clearTimeout(timer);
+    timer = setTimeout(() => { $("live").textContent = `예상 값 ${won(r.total[0])}원에서 ${won(r.total[1])}원`; }, 700);
+  }
+
+  /* 견적 요청 */
+  const inputs = { name: $("name"), phone: $("phone"), date2: d2, agree: $("agree") };
+  const checks = {
+    name: () => checkName(inputs.name.value),
+    phone: () => checkPhone(inputs.phone.value),
+    date2: () => checkDate(d2.value, today),
+    agree: () => inputs.agree.checked ? "" : "동의해 주셔야 요청서를 만들 수 있습니다."
+  };
+  inputs.phone.addEventListener("blur", () => { const p = cleanPhone(inputs.phone.value); if (p) inputs.phone.value = p; });
+  for (const k of ["name", "phone", "agree"]) inputs[k].addEventListener(k === "agree" ? "change" : "input", () => {
+    if (!$(k + "-err").hidden) showErr(k + "-err", checks[k](), inputs[k]);
+  });
+
+  let slipText = "";
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    let first = null;
+    for (const k in checks) { const m = checks[k](); showErr(k + "-err", m, inputs[k]); if (m && !first) first = inputs[k]; }
+    if (first) { first.focus(); return; }
+    const r = estimate(q);
+    const extra = r.lines.filter(l => l.extra).map(l => `${l.text} +${wonRange(l.v)}`);
+    const rows = [
+      ["이름", inputs.name.value.trim()],
+      ["연락처", cleanPhone(inputs.phone.value)],
+      ["날짜", niceDate(q.date)],
+      ["집", `${q.home === "새집" ? "새집" : "살던 집"}, ${q.size}평`],
+      ["구조", `방 ${q.방}개, 욕실 ${q.욕실}개, 베란다 ${q.베란다}곳`],
+      ["더 붙은 값", extra.length ? extra.join("\n") : "없음"],
+      ["예상 값", wonRange(r.total) + (설정.샘플값표시 ? " (샘플 값)" : "")]
+    ];
+    $("slip-list").replaceChildren(...rows.map(([a, b]) => el("div", {}, el("dt", { textContent: a }), el("dd", { textContent: b }))));
+    slipText = `${설정.업체이름} 견적 요청서\n` + rows.map(([a, b]) => `${a}: ${b.replace(/\n/g, ", ")}`).join("\n");
+    $("copy-msg").textContent = "";
+    $("ask-form").hidden = true; $("slip").hidden = false;
+    $("slip-title").focus({ preventScroll: true }); $("request").scrollIntoView();
+  });
+  $("edit").addEventListener("click", () => { $("slip").hidden = true; $("ask-form").hidden = false; inputs.name.focus(); });
+  $("copy").addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(slipText); ok = true; } catch (e) {
+      const a = el("textarea", { value: slipText }); a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch (e2) {} a.remove(); $("copy").focus();
+    }
+    $("copy-msg").textContent = ok ? "복사했습니다. 문자나 카톡에 붙여 넣으면 됩니다." : "복사가 막혀 있습니다. 위 내용을 길게 눌러 복사해 주세요.";
+  });
+
+  draw();
+})();
+</script>
+</body>
+</html>

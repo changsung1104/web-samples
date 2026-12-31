@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tillen Trade Advisory | Help buying parts from overseas</title>
+<meta name="description" content="Tillen helps small manufacturers buy metal parts and raw material from abroad. We check the metal, the maker and the full cost before you send a deposit.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dfe5e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 5H17V35H9V15H2Z' fill='%2317262e'/%3E%3Cpath d='M23 5H38V15H31V35H23Z' fill='%238a6620'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#dfe5e7}
+.tta-page{--ink:#17262e;--soft:#42535c;--zinc:#dfe5e7;--sheet:#f3f6f7;--brass:#66490f;--pale:#b9c7cd;--line:#b3bfc4;container-type:inline-size;container-name:tta;box-sizing:border-box;width:100%;max-width:none;margin:0;background:var(--zinc);color:var(--ink);font-family:"Hanken Grotesk","Segoe UI",Arial,sans-serif;font-size:18px;font-weight:400;line-height:1.6;text-align:left;letter-spacing:0;-webkit-text-size-adjust:100%}
+.tta-page *,.tta-page *::before,.tta-page *::after{box-sizing:border-box}
+.tta-page h1,.tta-page h2,.tta-page h3,.tta-page p,.tta-page ul,.tta-page ol,.tta-page li,.tta-page dl,.tta-page dt,.tta-page dd,.tta-page figure{margin:0;padding:0;max-width:none;text-transform:none;letter-spacing:0;color:inherit}
+.tta-page ul,.tta-page ol{list-style:none}
+.tta-page h1,.tta-page h2{font-family:"Besley",Georgia,serif;font-weight:400;text-wrap:balance}
+.tta-page h1{font-size:40px;line-height:1.1;letter-spacing:-.02em}
+.tta-page h2{font-size:30px;line-height:1.2;letter-spacing:-.01em}
+.tta-page h3{font-family:inherit;font-size:18px;font-weight:600;line-height:1.4}
+.tta-page a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+.tta-page a:focus-visible{outline:3px solid var(--brass);outline-offset:4px;border-radius:2px}
+.tta-page .tta-wrap{width:100%;max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
+.tta-page .tta-top{padding-top:24px;padding-bottom:8px}
+.tta-page .tta-brand{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3}
+.tta-page .tta-brand svg{display:block;flex:none;width:40px;height:40px}
+.tta-page .tta-brand strong{display:block;font-family:"Besley",Georgia,serif;font-size:20px;font-weight:500;line-height:1.2}
+.tta-page .tta-open{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.tta-page .tta-hero{padding-top:40px}
+.tta-page .tta-hero p{margin-top:20px;max-width:34em;font-size:19px;color:var(--soft)}
+.tta-page .tta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:28px}
+.tta-page .tta-button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:4px;background:var(--ink);color:#fff;font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;transition:background-color .15s ease}
+.tta-page .tta-button:hover{background:var(--brass);color:#fff}
+.tta-page .tta-tel{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:500;white-space:nowrap}
+.tta-page .tta-part{display:block;width:100%;max-width:620px;height:auto;margin:0 auto}
+.tta-page .tta-dims text{font-family:"Hanken Grotesk","Segoe UI",Arial,sans-serif;font-size:24px;font-weight:500}
+.tta-page .tta-stamp{font-family:"Hanken Grotesk","Segoe UI",Arial,sans-serif;font-size:24px;font-weight:600;letter-spacing:2px;text-anchor:middle}
+.tta-page .tta-marks circle{fill:#17262e;stroke:#dfe5e7;stroke-width:3}
+.tta-page .tta-marks text{font-family:"Hanken Grotesk","Segoe UI",Arial,sans-serif;font-size:25px;font-weight:600;fill:#fff}
+.tta-page .tta-checks{padding-bottom:64px}
+.tta-page .tta-checks ol{margin-top:28px;display:grid;gap:28px}
+.tta-page .tta-checks li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px}
+.tta-page .tta-num{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-top:-3px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;font-weight:600;line-height:1}
+.tta-page .tta-checks p,.tta-page .tta-steps p{margin-top:4px;max-width:34em;color:var(--soft)}
+.tta-page .tta-job{background:var(--sheet);padding-top:64px;padding-bottom:64px}
+.tta-page .tta-split{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.tta-page .tta-pay{margin-top:16px;max-width:26em;color:var(--soft)}
+.tta-page .tta-steps{display:grid;gap:28px}
+.tta-page .tta-fit{padding-top:64px;padding-bottom:64px}
+.tta-page .tta-fit .tta-split{margin-top:32px}
+.tta-page .tta-fit h3{font-size:20px}
+.tta-page .tta-fit ul{margin-top:16px;display:grid;gap:16px}
+.tta-page .tta-fit li{max-width:32em}
+.tta-page .tta-no{color:var(--soft)}
+.tta-page .tta-no h3{color:var(--ink)}
+.tta-page .tta-talk{background:var(--ink);color:#fff;padding-top:64px;padding-bottom:64px}
+.tta-page .tta-talk p{margin-top:16px;max-width:32em;color:var(--pale)}
+.tta-page .tta-talk dl{display:grid;gap:20px}
+.tta-page .tta-talk dt{font-size:16px;color:var(--pale)}
+.tta-page .tta-talk dd{font-size:20px;line-height:1.4}
+.tta-page .tta-talk dd a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.tta-page .tta-talk .tta-mail{font-family:"Besley",Georgia,serif;font-size:25px}
+.tta-page .tta-talk a:focus-visible{outline-color:#e6d3a0}
+.tta-page .tta-foot{background:var(--ink);color:var(--pale);font-size:15px;line-height:1.5}
+.tta-page .tta-foot .tta-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-bottom:32px}
+@container tta (min-width:640px){
+.tta-page h1{font-size:52px}
+.tta-page h2{font-size:36px}
+.tta-page .tta-wrap{padding-left:40px;padding-right:40px}
+.tta-page .tta-fit .tta-split{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.tta-page .tta-talk .tta-mail{font-size:30px}
+}
+@container tta (min-width:960px){
+.tta-page h1{font-size:60px;line-height:1.06}
+.tta-page h2{font-size:40px}
+.tta-page .tta-open{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px;row-gap:0}
+.tta-page .tta-hero{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;min-height:580px;padding-top:0}
+.tta-page .tta-figure{grid-column:2;grid-row:1 / span 2;position:relative}
+.tta-page .tta-part{position:sticky;top:24px;max-height:calc(100vh - 48px)}
+.tta-page .tta-dims text{font-size:19px}
+.tta-page .tta-stamp{font-size:20px}
+.tta-page .tta-checks{grid-column:1;grid-row:2;padding-top:32px;padding-bottom:112px}
+.tta-page .tta-job,.tta-page .tta-fit,.tta-page .tta-talk{padding-top:104px;padding-bottom:104px}
+.tta-page .tta-job .tta-split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px}
+.tta-page .tta-steps{gap:36px}
+.tta-page .tta-fit .tta-split{gap:64px;margin-top:40px}
+.tta-page .tta-talk .tta-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
+}
+@media (prefers-reduced-motion:reduce){.tta-page .tta-button{transition:none}}
+</style>
+</head>
+<body>
+<div class="tta-page">
+<header class="tta-wrap tta-top">
+<div class="tta-brand">
+<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M2 5H17V35H9V15H2Z" fill="#17262e"/><path d="M23 5H38V15H31V35H23Z" fill="#8a6620"/></svg>
+<div><strong>Tillen</strong>Parts and materials trade advice</div>
+</div>
+</header>
+<main>
+<div class="tta-wrap tta-open">
+<section class="tta-hero" aria-labelledby="tta-h1">
+<h1 id="tta-h1">Buy parts from overseas without the guesswork</h1>
+<p>Tillen helps small manufacturers buy metal parts and raw material from abroad. We check the metal, the maker and the full cost before you send a deposit.</p>
+<div class="tta-actions">
+<a class="tta-button" href="mailto:hello@example.com?subject=An%20order%20I%20would%20like%20checked">Email us about an order</a>
+<a class="tta-tel" href="tel:+16145550142">(614) 555-0142</a>
+</div>
+</section>
+<div class="tta-figure">
+<svg class="tta-part" viewBox="0 40 640 530" role="img" aria-labelledby="tta-part-title tta-part-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="tta-part-title">Drawing of a flanged brass bushing, cut in half on the right side</title>
+<desc id="tta-part-desc">Four numbered markers show the metal, the size, the maker's stamp and the finished part. The numbers match the list of checks on this page.</desc>
+<defs>
+<linearGradient id="tta-body" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f5420"/><stop offset=".3" stop-color="#b8954d"/><stop offset=".55" stop-color="#e6d3a0"/><stop offset=".8" stop-color="#c4a35c"/><stop offset="1" stop-color="#a88642"/></linearGradient>
+<linearGradient id="tta-bore" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8f7135"/><stop offset="1" stop-color="#5a4318"/></linearGradient>
+<pattern id="tta-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="11" fill="#f1e6c6"/><line x1="0" y1="0" x2="0" y2="11" stroke="#6b4e12" stroke-width="2.4"/></pattern>
+</defs>
+<g stroke="#17262e" stroke-width="2.5" stroke-linejoin="round">
+<path d="M90 130H290V190H90Z" fill="url(#tta-body)"/>
+<path d="M170 190H290V450H180L170 440Z" fill="url(#tta-body)"/>
+<path d="M290 130H350V450H290Z" fill="url(#tta-bore)"/>
+<path d="M350 130H434V190H410V440L400 450H350Z" fill="url(#tta-hatch)"/>
+<path d="M460 130H490V190H460Z" fill="url(#tta-hatch)"/>
+<path d="M434 130H460M434 190H460" fill="none"/>
+</g>
+<g stroke="#17262e" stroke-width="1.5" fill="none">
+<path d="M290 104V476" stroke-dasharray="22 6 5 6"/>
+<path d="M447 114V206" stroke-dasharray="12 5 4 5"/>
+<path d="M90 120V64M490 120V64M90 76H490"/>
+<path d="M500 130H584M420 450H584M572 130V450"/>
+<path d="M230 460V506M350 460V506M230 496H350"/>
+<path d="M170 460V556M410 460V556M170 546H410"/>
+</g>
+<g fill="#17262e">
+<path d="M90 76l13-4.5v9zM490 76l-13-4.5v9zM572 130l-4.5 13h9zM572 450l-4.5-13h9zM230 496l13-4.5v9zM350 496l-13-4.5v9zM170 546l13-4.5v9zM410 546l-13-4.5v9z"/>
+</g>
+<g class="tta-dims" text-anchor="middle" fill="#17262e">
+<rect x="245" y="60" width="90" height="32" fill="#dfe5e7"/><text x="290" y="83">2.500</text>
+<rect x="530" y="274" width="84" height="32" fill="#dfe5e7"/><text x="572" y="298">2.000</text>
+<rect x="258" y="480" width="64" height="32" fill="#dfe5e7"/><text x="290" y="504">0.750</text>
+<rect x="245" y="530" width="90" height="32" fill="#dfe5e7"/><text x="290" y="554">1.500</text>
+</g>
+<text class="tta-stamp" x="204" y="168" fill="#33260a">HT 4127</text>
+<g stroke="#17262e" stroke-width="2" fill="none"><path d="M382 330H452"/><path d="M63 214L150 163"/><path d="M107 392L192 414"/></g>
+<g fill="#17262e"><circle cx="382" cy="330" r="4.5"/><circle cx="150" cy="163" r="4.5"/><circle cx="192" cy="414" r="4.5"/></g>
+<g class="tta-marks" text-anchor="middle"><circle cx="474" cy="330" r="22"/><text x="474" y="338.5">1</text><circle cx="320" cy="256" r="22"/><text x="320" y="264.5">2</text><circle cx="46" cy="228" r="22"/><text x="46" y="236.5">3</text><circle cx="86" cy="387" r="22"/><text x="86" y="395.5">4</text></g>
+</svg>
+</div>
+<section class="tta-checks" aria-labelledby="tta-h2-checks">
+<h2 id="tta-h2-checks">Four things we check on every order</h2>
+<ol>
+<li><span class="tta-num" aria-hidden="true">1</span><div><h3>The metal</h3><p>Is it the grade you asked for? We match the mill certificate to the batch, not just to the quote.</p></div></li>
+<li><span class="tta-num" aria-hidden="true">2</span><div><h3>The size</h3><p>Will it fit? We agree on what gets measured, and with what tool, before the first piece is cut.</p></div></li>
+<li><span class="tta-num" aria-hidden="true">3</span><div><h3>The maker</h3><p>Who really made it? The stamp on the part should lead back to a shop we can name.</p></div></li>
+<li><span class="tta-num" aria-hidden="true">4</span><div><h3>The cost at your door</h3><p>Part price, packing, freight and duty, added up on one page so you can compare it with buying close to home.</p></div></li>
+</ol>
+</section>
+</div>
+<section class="tta-job" aria-labelledby="tta-h2-job">
+<div class="tta-wrap tta-split">
+<div>
+<h2 id="tta-h2-job">How a job runs</h2>
+<p class="tta-pay">You pay us a set fee, agreed before we start. We take no commission from the maker, so we are free to tell you to walk away.</p>
+</div>
+<ol class="tta-steps">
+<li><h3>1. You send what you have</h3><p>A drawing and a quote are best. A photo and a rough quantity will do.</p></li>
+<li><h3>2. We send back questions</h3><p>You get a short list of what is missing and what looks wrong, in plain English.</p></li>
+<li><h3>3. We settle it with the maker</h3><p>Grade, measurements, packing and papers are all agreed in writing.</p></li>
+<li><h3>4. You decide</h3><p>We hand you one page with what you get, what it costs and what could still go wrong. You place the order yourself.</p></li>
+</ol>
+</div>
+</section>
+<section class="tta-fit" aria-labelledby="tta-h2-fit">
+<div class="tta-wrap">
+<h2 id="tta-h2-fit">When to call us, and when not to</h2>
+<div class="tta-split">
+<div>
+<h3>Call us when</h3>
+<ul>
+<li>A new supplier’s price looks too good and you want to know why</li>
+<li>The second batch did not match the first</li>
+<li>You need to change makers without stopping your line</li>
+<li>You have to quote your own customer and need the real cost first</li>
+</ul>
+</div>
+<div class="tta-no">
+<h3>Call someone else when</h3>
+<ul>
+<li>You need customs entries filed. That is a job for a licensed customs broker, and we work alongside yours</li>
+<li>You need a lab test. We can tell you which one to ask for</li>
+<li>You want parts off the shelf today. We do not hold stock</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="tta-talk" aria-labelledby="tta-h2-talk">
+<div class="tta-wrap tta-split">
+<div>
+<h2 id="tta-h2-talk">Tell us what you are buying</h2>
+<p>Nora Tillen reads every message and will be your contact from the first question to the last crate. If we are not the right people for the job, she will say so.</p>
+</div>
+<dl>
+<div><dt>Email</dt><dd><a class="tta-mail" href="mailto:hello@example.com">hello@example.com</a></dd></div>
+<div><dt>Phone</dt><dd><a href="tel:+16145550142">(614) 555-0142</a></dd></div>
+<div><dt>Hours</dt><dd>Monday to Friday, 8 a.m. to 5 p.m. Eastern</dd></div>
+</dl>
+</div>
+</section>
+</main>
+<footer class="tta-foot">
+<div class="tta-wrap"><p>Tillen Trade Advisory, Columbus, Ohio</p><p>Sample page for a fictional company</p></div>
+</footer>
+</div>
+</body>
+</html>

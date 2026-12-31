@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettle Fork Board: dispatch and time cards for heating and air crews</title>
+<meta name="description" content="A dispatch board that fills in the time cards for heating and air crews. Work out your own monthly savings with the math shown.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6C21C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312272E'/%3E%3Cpath d='M6 11h12M6 21h20' stroke='%23F6C21C' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+/* Colors come from the three hoses on a gauge set: blue, red, yellow. */
+:root{
+  --ink:#12272E; --ink-2:#40545C; --steel:#E8EDEE; --white:#FFFFFF; --line:#C6D0D3;
+  --yellow:#F6C21C; --yellow-pale:#FCEBB0; --blue:#0A5C9E; --blue-pale:#D3E4F1; --red:#BF2A26;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --tight:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--steel);color:var(--ink);font:400 17px/1.5 var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend,table{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+[hidden]{display:none!important}
+h1,h2{font-family:var(--tight);font-weight:600;text-wrap:balance}
+h1{font-size:clamp(42px,6.4vw,80px);line-height:1;letter-spacing:-.01em}
+h2{font-size:clamp(34px,4vw,48px);line-height:1.04}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+section{scroll-margin-top:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;left:16px;top:-80px;z-index:5;padding:12px 16px;background:var(--white);color:var(--ink)}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;border:1px solid transparent;border-radius:6px;font:600 17px/1.2 var(--text);text-decoration:none;cursor:pointer;transition:background-color 150ms var(--ease),transform 150ms var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-ink{background:var(--ink);color:var(--white)}
+.btn-ink:hover{background:#25424C}
+.btn-blue{background:var(--blue);color:var(--white)}
+.btn-blue:hover{background:#084A80}
+.btn-line{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn-line:hover{background:rgba(18,39,46,.08)}
+
+/* Top */
+.mast{background:var(--yellow)}
+.top{background:linear-gradient(var(--yellow) calc(100% - 128px),var(--steel) 0)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:600 23px/1 var(--tight);color:var(--ink);text-decoration:none}
+nav{display:flex;align-items:center;gap:4px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:500;text-underline-offset:4px}
+nav a:not(:hover){text-decoration-color:rgba(18,39,46,.35)}
+nav .wide{display:none}
+.lead{display:grid;gap:20px;padding:32px 0 36px}
+.lead h1{max-width:13em}
+.lead-side p{max-width:34em;font-size:19px;line-height:1.45}
+.lead-side .btn{margin-top:20px}
+
+/* Board */
+.board{background:var(--white);border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.board-bar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.clock{font:600 30px/1 var(--tight);font-variant-numeric:tabular-nums;min-width:4.1em}
+.play{justify-self:end;min-height:44px;min-width:112px;padding:8px 16px}
+.play svg{flex:none}
+.scrub{grid-column:1/-1;display:block;width:100%;height:44px;margin:0;accent-color:var(--blue);cursor:pointer}
+.axis{display:none}
+.crew{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.who{font-weight:600;line-height:1.3}
+.status{display:block;font-weight:400;font-size:15px;color:var(--ink-2)}
+.card-cell{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+.card-cell b{font:600 23px/1.05 var(--tight)}
+.card-cell span{display:block;font-size:14px;color:var(--ink-2)}
+.track{--p:0;grid-column:1/-1;position:relative;height:28px;margin-top:8px;overflow:hidden;background:var(--steel);border-radius:4px}
+.layer{position:absolute;inset:0}
+.layer.done{clip-path:inset(0 calc(100% - var(--p)*1%) 0 0)}
+.blk{position:absolute;top:0;bottom:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:0}
+.plan .job{background:var(--blue-pale);color:#0B3F69}
+.done .job{background:var(--blue);color:var(--white)}
+.blk.drive{top:auto;height:10px}
+.plan .drive{background:var(--yellow-pale)}
+.done .drive{background:var(--yellow)}
+.blk.lunch{background:repeating-linear-gradient(135deg,transparent 0 5px,#9AA9AE 5px 6px)}
+.now{position:absolute;inset:0;border-left:2px solid var(--red);transform:translateX(calc(var(--p)*1%))}
+.board-foot{display:grid;gap:10px;padding:14px 16px;font-size:15px}
+.latest{font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink-2)}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{width:20px;height:12px;border-radius:2px;background:var(--blue)}
+.key .k-drive{height:6px;background:var(--yellow)}
+.key .k-lunch{border:1px solid #9AA9AE;background:repeating-linear-gradient(135deg,transparent 0 3px,#9AA9AE 3px 4px)}
+.key .k-now{width:2px;height:16px;border-radius:0;background:var(--red)}
+
+/* Savings */
+.savings{padding:80px 0}
+.savings .intro{max-width:38em;margin-top:12px}
+.calc{display:grid;gap:40px;margin-top:32px}
+.inputs{background:var(--white);border-radius:8px;padding:4px 16px 16px}
+.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.field label{display:block;font-weight:600;line-height:1.3}
+.hint{font-size:15px;line-height:1.35;color:var(--ink-2)}
+.stepper{display:flex;border:1px solid #71848B;border-radius:6px;background:var(--white)}
+.stepper button{width:44px;height:46px;border:0;background:transparent;color:var(--ink);font:500 24px/1 var(--text);cursor:pointer;border-radius:5px}
+.stepper button:hover{background:var(--steel)}
+.stepper input{width:60px;height:46px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:center;font:600 19px/1 var(--text);font-variant-numeric:tabular-nums}
+.field.bad .stepper{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.err{grid-column:1/-1;color:var(--red);font-weight:500;font-size:15px;line-height:1.35}
+.assume-title{margin:20px 0 0;font:600 17px/1.3 var(--text)}
+.inputs .assume-title + .hint{margin-top:4px}
+.reset{margin-top:16px;width:100%}
+.figures{display:flex;flex-wrap:wrap;gap:20px 48px}
+.figures p{font-size:17px;color:var(--ink-2)}
+.figures strong{display:block;font:600 clamp(60px,9vw,104px)/.92 var(--tight);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.verdict{margin-top:16px;max-width:34em;font-weight:500}
+.math{margin-top:32px}
+.math h3,.tally h3{font:600 23px/1.2 var(--tight)}
+.math li{padding:12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.math li span{display:block;color:var(--ink-2)}
+.math li b{font-weight:600;font-size:19px}
+.fine{margin-top:16px;max-width:40em;font-size:15px;color:var(--ink-2)}
+
+/* Taps */
+.taps{background:var(--white);padding:80px 0}
+.split{display:grid;gap:32px}
+.split p + p{margin-top:12px}
+.split h2 + p{margin-top:16px}
+.taps table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.taps caption{text-align:left;padding-bottom:8px;color:var(--ink-2);font-size:15px}
+.taps th,.taps td{padding:16px 12px 16px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.35}
+.taps thead th{padding:8px 12px 8px 0;font-weight:500;font-size:15px;color:var(--ink-2);border-color:var(--ink)}
+.taps tbody th{font:600 23px/1.15 var(--tight)}
+.taps td:nth-child(2){white-space:nowrap}
+
+/* Feedback */
+.feedback{padding:80px 0}
+.choices{display:grid;gap:8px;margin-top:20px}
+.choices label{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid #71848B;border-radius:6px;background:var(--white);cursor:pointer;line-height:1.3}
+.choices label:hover{border-color:var(--ink)}
+.choices label:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.choices input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--blue)}
+legend{font:600 23px/1.2 var(--tight)}
+.msg{min-height:24px;margin-top:12px;font-weight:500}
+.msg.bad{color:var(--red)}
+.ask .btn{margin-top:8px}
+.tally{border-top:3px solid var(--ink);padding-top:16px}
+.tally .count{margin-top:4px;color:var(--ink-2)}
+.tally li{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:12px 0 0;line-height:1.3}
+.tally li b{font-weight:600;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:8px;background:#CFD8DA;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transform-origin:0 50%;transition:transform 300ms var(--ease)}
+.tally-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+
+footer{background:var(--ink);color:#D5DFE2;padding:32px 0;font-size:15px}
+footer p + p{margin-top:4px}
+
+@media (min-width:760px){
+  .wrap{padding:0 32px}
+  nav .wide{display:inline-flex}
+  .lead{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:48px;padding:56px 0 48px}
+  .board-bar{grid-template-columns:auto auto 1fr}
+  .play{justify-self:start}
+  .scrub{grid-column:auto}
+  .axis,.crew{display:grid;grid-template-columns:176px minmax(0,1fr) 124px;gap:16px;align-items:center;padding:12px 16px}
+  .axis{padding-bottom:4px;color:var(--ink-2);font-size:14px}
+  .axis > :last-child{text-align:right}
+  .hours{position:relative;height:20px}
+  .hours span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .crew{min-height:76px}
+  .track{grid-column:2;grid-row:1;height:44px;margin:0}
+  .card-cell{grid-column:3;grid-row:1}
+  .blk.job{padding:0 8px;font:500 15px/44px var(--text)}
+  .blk.drive{height:14px}
+  .board-foot{grid-template-columns:1fr auto;align-items:center}
+  .savings,.taps,.feedback{padding:112px 0}
+  .inputs{padding:12px 28px 28px}
+  .math li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline}
+}
+@media (min-width:1000px){
+  .calc{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:start}
+  .taps .split{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:72px}
+  .feedback .split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:72px;align-items:start}
+  .axis,.crew{grid-template-columns:224px minmax(0,1fr) 148px;padding-left:24px;padding-right:24px}
+  .board-bar,.board-foot{padding-left:24px;padding-right:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<div class="mast" id="top">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#12272E"/><path d="M6 11h12M6 21h20" stroke="#F6C21C" stroke-width="5"/></svg>
+        Kettle Fork Board
+      </a>
+      <nav aria-label="Main">
+        <a href="#savings">Savings</a>
+        <a class="wide" href="#taps">Time cards</a>
+        <a class="wide" href="#feedback">Feedback</a>
+      </nav>
+    </header>
+  </div>
+</div>
+
+<main id="main">
+  <div class="top">
+    <div class="wrap">
+      <div class="lead">
+        <h1>The board you dispatch from fills in the time cards</h1>
+        <div class="lead-side">
+          <p>For heating and air shops. The office sees where every tech is, and their hours get written down while they work.</p>
+          <a class="btn btn-ink" href="#savings">Work out your savings</a>
+        </div>
+      </div>
+
+      <section class="board" id="board" aria-label="Sample day on the dispatch board">
+        <div class="board-bar">
+          <div class="clock" id="clock">10:30 am</div>
+          <button class="btn btn-line play" id="play" type="button">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M4 2l10 6-10 6z" fill="currentColor"/></svg>
+            <span id="playText">Play day</span>
+          </button>
+          <input class="scrub" id="scrub" type="range" min="420" max="1020" step="5" value="630" aria-label="Time of day" aria-valuetext="10:30 am">
+        </div>
+        <div class="axis" aria-hidden="true"><span>Technician</span><div class="hours" id="hours"></div><span>Time card</span></div>
+        <div id="crew"></div>
+        <div class="board-foot">
+          <p class="latest" id="latest">Press play to run the day.</p>
+          <ul class="key">
+            <li><i aria-hidden="true"></i>On a job</li>
+            <li><i class="k-drive" aria-hidden="true"></i>Driving</li>
+            <li><i class="k-lunch" aria-hidden="true"></i>Lunch</li>
+            <li><i class="k-now" aria-hidden="true"></i>Now</li>
+          </ul>
+        </div>
+        <noscript><p class="board-foot">Turn on JavaScript to see the sample day and use the calculator.</p></noscript>
+      </section>
+    </div>
+  </div>
+
+<section class="savings" id="savings" aria-labelledby="savingsTitle">
+  <div class="wrap">
+    <h2 id="savingsTitle">What do paper time cards cost you each month?</h2>
+    <p class="intro">Put in your own numbers. The ones filled in are examples to start from, not industry averages.</p>
+    <div class="calc">
+      <form class="inputs" id="calcForm" novalidate>
+        <div class="field" data-key="techs">
+          <div><label for="techs">Technicians</label><p class="hint" id="techs-hint">Everyone who fills in a card</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer technicians">&minus;</button><input id="techs" type="text" inputmode="numeric" autocomplete="off" value="6" aria-describedby="techs-hint techs-err"><button type="button" data-step="1" aria-label="More technicians">+</button></div>
+          <p class="err" id="techs-err" hidden></p>
+        </div>
+        <div class="field" data-key="jobs">
+          <div><label for="jobs">Jobs a day, each</label><p class="hint" id="jobs-hint">Stops per technician</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer jobs a day">&minus;</button><input id="jobs" type="text" inputmode="decimal" autocomplete="off" value="5" aria-describedby="jobs-hint jobs-err"><button type="button" data-step="1" aria-label="More jobs a day">+</button></div>
+          <p class="err" id="jobs-err" hidden></p>
+        </div>
+        <div class="field" data-key="paper">
+          <div><label for="paper">Minutes on paper, per job</label><p class="hint" id="paper-hint">Writing it, chasing it, typing it in</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer minutes on paper">&minus;</button><input id="paper" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="paper-hint paper-err"><button type="button" data-step="1" aria-label="More minutes on paper">+</button></div>
+          <p class="err" id="paper-err" hidden></p>
+        </div>
+        <div class="field" data-key="wage">
+          <div><label for="wage">Hourly pay, in dollars</label><p class="hint" id="wage-hint">Before payroll taxes</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Lower hourly pay">&minus;</button><input id="wage" type="text" inputmode="decimal" autocomplete="off" value="32" aria-describedby="wage-hint wage-err"><button type="button" data-step="1" aria-label="Higher hourly pay">+</button></div>
+          <p class="err" id="wage-err" hidden></p>
+        </div>
+
+        <h3 class="assume-title">Two assumptions</h3>
+        <p class="hint">These are our guesses, not measured results. Change them if they look wrong.</p>
+        <div class="field" data-key="board">
+          <div><label for="boardMin">Minutes on the board, per job</label><p class="hint" id="board-hint">Assumption: three taps and a quick check</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer minutes on the board">&minus;</button><input id="boardMin" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="board-hint board-err"><button type="button" data-step="1" aria-label="More minutes on the board">+</button></div>
+          <p class="err" id="board-err" hidden></p>
+        </div>
+        <div class="field" data-key="days">
+          <div><label for="days">Working days a month</label><p class="hint" id="days-hint">Assumption: weekdays only</p></div>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer working days">&minus;</button><input id="days" type="text" inputmode="numeric" autocomplete="off" value="21" aria-describedby="days-hint days-err"><button type="button" data-step="1" aria-label="More working days">+</button></div>
+          <p class="err" id="days-err" hidden></p>
+        </div>
+        <button class="btn btn-line reset" id="resetCalc" type="button">Go back to the example numbers</button>
+      </form>
+
+      <div>
+        <div class="figures" id="figures">
+          <p><strong id="outHours">31.5</strong> hours a month</p>
+          <p><strong id="outMoney">$1,008</strong> in pay a month</p>
+        </div>
+        <p class="verdict" id="verdict" role="status">That is paid time going into paper cards instead of jobs.</p>
+        <div class="math" id="math">
+          <h3>The math, line by line</h3>
+          <ol id="mathLines"></ol>
+        </div>
+        <p class="fine">This counts paid time only. It leaves out payroll taxes, overtime and what the software itself would cost. The time is only worth money if your crew uses it for something else.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="taps" id="taps" aria-labelledby="tapsTitle">
+  <div class="wrap split">
+    <div>
+      <h2 id="tapsTitle">Three taps make one line on the card</h2>
+      <p>The tech taps a button on their phone at each point of the job. Lunch has its own button, and the clock stops for it.</p>
+      <p>On Friday the office reads the week, fixes anything that looks off and approves it. Nobody types up a card.</p>
+    </div>
+    <table>
+      <caption>Dana's first job on the sample day above</caption>
+      <thead><tr><th scope="col">Tap</th><th scope="col">Time</th><th scope="col">What the card gets</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">On my way</th><td>7:30 am</td><td>Drive time starts</td></tr>
+        <tr><th scope="row">Start job</th><td>7:55 am</td><td>25 minutes of driving, and job time starts</td></tr>
+        <tr><th scope="row">Finish</th><td>9:40 am</td><td>1 hour 45 minutes on a no-heat call</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="feedback" id="feedback" aria-labelledby="feedbackTitle">
+  <div class="wrap">
+    <div class="split">
+      <form class="ask" id="askForm" novalidate>
+        <h2 id="feedbackTitle">Which part would help your shop most?</h2>
+        <fieldset aria-describedby="askMsg">
+          <legend class="sr">Pick one answer</legend>
+          <div class="choices" id="choices"></div>
+        </fieldset>
+        <p class="msg" id="askMsg" role="status"></p>
+        <button class="btn btn-blue" type="submit">Send answer</button>
+      </form>
+      <div class="tally" aria-labelledby="tallyTitle" role="region">
+        <h3 id="tallyTitle">Answers so far</h3>
+        <p class="count" id="tallyCount">No answers yet. Send one to start the tally.</p>
+        <ul id="tallyList"></ul>
+        <div class="tally-btns">
+          <button class="btn btn-line" id="addTest" type="button">Add 10 test answers</button>
+          <button class="btn btn-line" id="clearTally" type="button" disabled>Clear answers</button>
+        </div>
+        <p class="fine">Test collector. Answers stay on this page, go nowhere else and are gone when you reload.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sample page for a fictional company</p>
+    <p>Every name, job and time on the board is made up.</p>
+  </div>
+</footer>
+
+<script id="logic">
+/* ------------------------------------------------------------------
+   Numbers and rules live here. Change these, the page follows.
+------------------------------------------------------------------- */
+var FIELDS = {
+  techs: { start: 6,  min: 1,   max: 200, decimals: 0, name: 'technicians' },
+  jobs:  { start: 5,  min: 0.5, max: 30,  decimals: 1, name: 'jobs a day' },
+  paper: { start: 4,  min: 0,   max: 60,  decimals: 1, name: 'minutes on paper' },
+  wage:  { start: 32, min: 1,   max: 250, decimals: 2, name: 'hourly pay' },
+  board: { start: 1,  min: 0,   max: 60,  decimals: 1, name: 'minutes on the board' },
+  days:  { start: 21, min: 1,   max: 31,  decimals: 0, name: 'working days' }
+};
+
+/* Times are minutes after midnight. "added" means the office puts the
+   job on the board at that time, so it is not visible before then. */
+var DAY = { start: 420, end: 1020 };
+var CREW = [
+  { name: 'Dana R.', off: 960, plan: [
+    { a: 450, b: 475, kind: 'drive' }, { a: 475, b: 580, kind: 'job', label: 'No heat' },
+    { a: 580, b: 605, kind: 'drive' }, { a: 605, b: 680, kind: 'job', label: 'Furnace tune-up' },
+    { a: 680, b: 710, kind: 'lunch' }, { a: 710, b: 735, kind: 'drive' },
+    { a: 735, b: 860, kind: 'job', label: 'Blower motor' }, { a: 860, b: 885, kind: 'drive' },
+    { a: 885, b: 960, kind: 'job', label: 'Thermostat' } ] },
+  { name: 'Luis M.', off: 975, plan: [
+    { a: 465, b: 500, kind: 'drive' }, { a: 500, b: 735, kind: 'job', label: 'Heat pump install' },
+    { a: 735, b: 765, kind: 'lunch' }, { a: 765, b: 975, kind: 'job', label: 'Heat pump install' } ] },
+  { name: 'Priya K.', off: 970, plan: [
+    { a: 450, b: 470, kind: 'drive' }, { a: 470, b: 535, kind: 'job', label: 'Furnace tune-up' },
+    { a: 535, b: 555, kind: 'drive' }, { a: 555, b: 630, kind: 'job', label: 'Furnace tune-up' },
+    { a: 630, b: 660, kind: 'drive' }, { a: 660, b: 750, kind: 'job', label: 'Gas valve' },
+    { a: 750, b: 780, kind: 'lunch' }, { a: 780, b: 800, kind: 'drive' },
+    { a: 800, b: 970, kind: 'job', label: 'Condensate pump' } ] },
+  { name: 'Cole T.', off: 960, plan: [
+    { a: 480, b: 505, kind: 'drive' }, { a: 505, b: 590, kind: 'job', label: 'Filter change' },
+    { a: 590, b: 610, kind: 'drive' }, { a: 610, b: 745, kind: 'job', label: 'Duct repair' },
+    { a: 745, b: 775, kind: 'lunch' },
+    { a: 795, b: 815, kind: 'drive', added: 790 }, { a: 815, b: 960, kind: 'job', label: 'No heat', added: 790 } ] }
+];
+
+var CHOICES = [
+  { id: 'where',   text: 'Seeing where every tech is' },
+  { id: 'cards',   text: 'Time cards that fill themselves in' },
+  { id: 'calls',   text: 'Fewer calls back to the office' },
+  { id: 'payroll', text: 'Cleaner hours for payroll' },
+  { id: 'none',    text: 'None of these' }
+];
+var TEST_ANSWERS = ['cards', 'where', 'cards', 'payroll', 'calls', 'cards', 'where', 'none', 'payroll', 'cards'];
+
+/* ---------- calculator ---------- */
+function round2(n) { return Math.sign(n) * Math.round((Math.abs(n) + 1e-9) * 100) / 100; }
+
+function readNumber(raw, rule) {
+  var text = String(raw).trim().replace(/^\$/, '');
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, '');
+  if (text === '') return { error: 'Enter a number for ' + rule.name + '.' };
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) return { error: 'Use digits only, like ' + rule.start + '.' };
+  var n = Number(text);
+  if (n < rule.min || n > rule.max) return { error: 'Use a number from ' + rule.min + ' to ' + rule.max + '.' };
+  if (Math.abs(n * Math.pow(10, rule.decimals) - Math.round(n * Math.pow(10, rule.decimals))) > 1e-6) {
+    return { error: rule.decimals === 0 ? 'Use a whole number.' : 'Use up to ' + rule.decimals + ' decimal place' + (rule.decimals > 1 ? 's' : '') + '.' };
+  }
+  return { value: n };
+}
+
+/* Each step is rounded to 2 places, so the lines on screen add up by hand. */
+function savings(v) {
+  var jobsADay = round2(v.techs * v.jobs);
+  var minutesPerJob = round2(v.paper - v.board);
+  var minutesADay = round2(jobsADay * minutesPerJob);
+  var hours = round2(minutesADay * v.days / 60);
+  return { jobsADay: jobsADay, minutesPerJob: minutesPerJob, minutesADay: minutesADay, hours: hours, money: round2(hours * v.wage) };
+}
+
+function num(n, places) {
+  return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: places === undefined ? 2 : places }).replace('-', '\u2212');
+}
+function usd(n, cents) {
+  var s = '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+  return n < 0 ? '\u2212' + s : s;
+}
+function many(n, word) { return num(n) + ' ' + word + (n === 1 ? '' : 's'); }
+function mathLines(v, r) {
+  return [
+    [many(v.techs, 'technician') + ' \u00d7 ' + many(v.jobs, 'job') + ' each', many(r.jobsADay, 'job') + ' a day'],
+    [num(v.paper) + ' min on paper \u2212 ' + num(v.board) + ' min on the board (assumption)', num(r.minutesPerJob) + ' min a job'],
+    [many(r.jobsADay, 'job') + ' \u00d7 ' + num(r.minutesPerJob) + ' min', num(r.minutesADay) + ' min a day'],
+    [num(r.minutesADay) + ' min \u00d7 ' + many(v.days, 'day') + ' (assumption) \u00f7 60', many(r.hours, 'hour') + ' a month'],
+    [many(r.hours, 'hour') + ' \u00d7 ' + usd(v.wage, true) + ' an hour', usd(r.money, true) + ' a month']
+  ];
+}
+
+/* ---------- board ---------- */
+function clockText(m) {
+  var h = Math.floor(m / 60), mm = Math.floor(m % 60);
+  return ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' am' : ' pm');
+}
+function span(m) {
+  m = Math.floor(m);
+  var h = Math.floor(m / 60);
+  return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm';
+}
+function visible(plan, t) { return plan.filter(function (x) { return !x.added || t >= x.added; }); }
+function cardAt(plan, t) {
+  var out = { drive: 0, job: 0, lunch: 0 };
+  visible(plan, t).forEach(function (x) { out[x.kind] += Math.max(0, Math.min(t, x.b) - x.a); });
+  out.total = out.drive + out.job;
+  return out;
+}
+function statusAt(person, t) {
+  var list = visible(person.plan, t);
+  var on = list.find(function (x) { return t >= x.a && t < x.b; });
+  var next = list.find(function (x) { return x.a > t; });
+  if (on && on.kind === 'job') return on.label + ' until ' + clockText(on.b);
+  if (on && on.kind === 'lunch') return 'Lunch until ' + clockText(on.b);
+  if (on) return 'Driving, there at ' + clockText(on.b);
+  if (t < list[0].a) return 'Starts at ' + clockText(list[0].a);
+  if (next) return 'Leaving at ' + clockText(next.a);
+  return t < person.off ? 'Open for the next call' : 'Done for the day';
+}
+function latestAt(crew, t) {
+  var best = null;
+  crew.forEach(function (p) {
+    var first = p.name.split(' ')[0];
+    p.plan.forEach(function (x) {
+      var items = [];
+      if (x.added && x.kind === 'job') items.push([x.added, 'New call added to ' + first + '\u2019s day, ' + x.label.toLowerCase()]);
+      if (x.kind === 'job') items.push([x.a, first + ' started, ' + x.label.toLowerCase()], [x.b, first + ' finished, ' + x.label.toLowerCase()]);
+      items.forEach(function (i) { if (i[0] <= t && (!best || i[0] >= best[0])) best = i; });
+    });
+  });
+  return best ? clockText(best[0]) + ': ' + best[1] : 'The crew is getting ready.';
+}
+
+/* ---------- feedback: a stand-in for a real collector ----------
+   Same three calls a real one would need. Swap the inside for a
+   request to your own server later. Nothing is stored or sent now. */
+function createStubCollector(choices) {
+  var answers = [];
+  var known = choices.map(function (c) { return c.id; });
+  return {
+    submit: function (id) {
+      if (known.indexOf(id) === -1) return false;
+      answers.push(id);
+      return true;
+    },
+    tally: function () {
+      return {
+        total: answers.length,
+        rows: choices.map(function (c) {
+          var n = answers.filter(function (a) { return a === c.id; }).length;
+          return { id: c.id, text: c.text, count: n, share: answers.length ? n / answers.length : 0 };
+        })
+      };
+    },
+    clear: function () { answers = []; }
+  };
+}
+</script>
+
+<script id="ui">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  /* ---------- board ---------- */
+  var length = DAY.end - DAY.start;
+  var pct = function (m) { return (m - DAY.start) / length * 100; };
+  function blocks(list) {
+    return list.map(function (x) {
+      return '<div class="blk ' + x.kind + '"' + (x.added ? ' data-added="' + x.added + '"' : '') +
+        ' style="left:' + pct(x.a).toFixed(2) + '%;width:' + ((x.b - x.a) / length * 100).toFixed(2) + '%">' + (x.label || '') + '</div>';
+    }).join('');
+  }
+  $('hours').innerHTML = [8, 10, 12, 14, 16].map(function (h) {
+    return '<span style="left:' + pct(h * 60) + '%">' + clockText(h * 60).replace(':00', '') + '</span>';
+  }).join('');
+  $('crew').innerHTML = CREW.map(function (p) {
+    return '<div class="crew"><div class="who">' + p.name + '<span class="status"></span></div>' +
+      '<div class="card-cell"><b></b><span></span></div>' +
+      '<div class="track" aria-hidden="true"><div class="layer plan">' + blocks(p.plan) + '</div><div class="layer done">' + blocks(p.plan) + '</div><div class="now"></div></div></div>';
+  }).join('');
+  var rows = Array.from(document.querySelectorAll('.crew')).map(function (el, i) {
+    return { person: CREW[i], status: el.querySelector('.status'), total: el.querySelector('.card-cell b'), detail: el.querySelector('.card-cell span'), track: el.querySelector('.track') };
+  });
+  var addedBlocks = Array.from(document.querySelectorAll('.blk[data-added]'));
+  var now = 630, playing = false, last = 0, touched = false;
+
+  function drawBoard() {
+    var t = Math.floor(now);
+    var label = clockText(t);
+    setText($('clock'), label);
+    $('scrub').value = t;
+    $('scrub').setAttribute('aria-valuetext', label);
+    rows.forEach(function (r) {
+      var c = cardAt(r.person.plan, t);
+      r.track.style.setProperty('--p', pct(now).toFixed(2));
+      setText(r.status, statusAt(r.person, t));
+      setText(r.total, span(c.total));
+      setText(r.detail, span(c.drive) + ' driving');
+    });
+    addedBlocks.forEach(function (b) { b.hidden = t < Number(b.dataset.added); });
+    setText($('latest'), latestAt(CREW, t));
+  }
+  function setPlaying(on) {
+    playing = on;
+    setText($('playText'), on ? 'Pause' : (now >= DAY.end ? 'Play again' : 'Play day'));
+    $('playIcon').setAttribute('d', on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z');
+    if (on) { last = 0; requestAnimationFrame(tick); }
+  }
+  function tick(stamp) {
+    if (!playing) return;
+    if (last) now = Math.min(DAY.end, now + Math.min(stamp - last, 100) * 0.024); /* 25 seconds for the whole day */
+    last = stamp;
+    drawBoard();
+    if (now >= DAY.end) setPlaying(false); else requestAnimationFrame(tick);
+  }
+  $('play').addEventListener('click', function () {
+    touched = true;
+    if (!playing && now >= DAY.end) now = DAY.start;
+    setPlaying(!playing);
+  });
+  $('scrub').addEventListener('input', function (e) {
+    touched = true;
+    now = Number(e.target.value);
+    setPlaying(false);
+    drawBoard();
+  });
+  drawBoard();
+  /* Runs once by itself when the board comes into view. Never loops. */
+  if (!calm && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      seen.disconnect();
+      if (!touched) setPlaying(true);
+    }, { threshold: 0.35 });
+    seen.observe($('board'));
+  }
+
+  /* ---------- calculator ---------- */
+  var fields = Array.from(document.querySelectorAll('.field')).map(function (el) {
+    return { key: el.dataset.key, el: el, input: el.querySelector('input'), err: el.querySelector('.err') };
+  });
+  function drawCalc() {
+    var values = {}, bad = 0;
+    fields.forEach(function (f) {
+      var got = readNumber(f.input.value, FIELDS[f.key]);
+      var wrong = Boolean(got.error);
+      f.el.classList.toggle('bad', wrong);
+      f.input.setAttribute('aria-invalid', String(wrong));
+      f.err.hidden = !wrong;
+      setText(f.err, got.error || '');
+      if (wrong) bad++; else values[f.key] = got.value;
+    });
+    $('math').hidden = bad > 0;
+    if (bad) {
+      setText($('outHours'), '\u2013');
+      setText($('outMoney'), '\u2013');
+      setText($('verdict'), bad === 1 ? 'Fix the number marked in red to see the result.' : 'Fix the ' + bad + ' numbers marked in red to see the result.');
+      return;
+    }
+    var r = savings(values);
+    setText($('outHours'), num(r.hours, 1));
+    setText($('outMoney'), usd(r.money));
+    setText($('verdict'), r.hours > 0 ? 'That is paid time going into paper cards instead of jobs.'
+      : r.hours < 0 ? 'At these numbers the board takes longer than paper. It would cost you time.'
+      : 'At these numbers there is nothing to save. Paper takes no longer than the board.');
+    $('mathLines').innerHTML = mathLines(values, r).map(function (l) { return '<li><span>' + l[0] + '</span> <b>= ' + l[1] + '</b></li>'; }).join('');
+  }
+  fields.forEach(function (f) {
+    var rule = FIELDS[f.key];
+    f.input.addEventListener('input', drawCalc);
+    f.el.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var got = readNumber(f.input.value, rule);
+        var base = got.error ? rule.start : got.value + Number(b.dataset.step);
+        f.input.value = String(round2(Math.min(rule.max, Math.max(rule.min, base))));
+        drawCalc();
+      });
+    });
+  });
+  function resetCalc() {
+    fields.forEach(function (f) { f.input.value = String(FIELDS[f.key].start); });
+    drawCalc();
+  }
+  $('calcForm').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('resetCalc').addEventListener('click', resetCalc);
+  resetCalc();
+
+  /* ---------- feedback ---------- */
+  var collector = createStubCollector(CHOICES);
+  $('choices').innerHTML = CHOICES.map(function (c) {
+    return '<label><input type="radio" name="help" value="' + c.id + '"><span>' + c.text + '</span></label>';
+  }).join('');
+  $('tallyList').innerHTML = CHOICES.map(function (c) {
+    return '<li><span>' + c.text + '</span><b></b><div class="bar" aria-hidden="true"><i></i></div></li>';
+  }).join('');
+  var tallyRows = Array.from($('tallyList').querySelectorAll('li'));
+  function say(text, wrong) { $('askMsg').classList.toggle('bad', Boolean(wrong)); $('askMsg').textContent = text; }
+  function people(n) { return n + (n === 1 ? ' answer' : ' answers'); }
+  function drawTally() {
+    var t = collector.tally();
+    setText($('tallyCount'), t.total ? people(t.total) + ' in this tally' : 'No answers yet. Send one to start the tally.');
+    $('clearTally').disabled = t.total === 0;
+    t.rows.forEach(function (r, i) {
+      setText(tallyRows[i].querySelector('b'), r.count + (t.total ? ' (' + Math.round(r.share * 100) + '%)' : ''));
+      tallyRows[i].querySelector('i').style.transform = 'scaleX(' + r.share.toFixed(4) + ')';
+    });
+  }
+  $('askForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var picked = document.querySelector('input[name="help"]:checked');
+    if (!picked) {
+      say('Pick one answer first, then send it.', true);
+      document.querySelector('input[name="help"]').focus();
+      return;
+    }
+    collector.submit(picked.value);
+    picked.checked = false;
+    drawTally();
+    say('Your answer is in the tally.');
+  });
+  $('choices').addEventListener('change', function () { say(''); });
+  $('addTest').addEventListener('click', function () { TEST_ANSWERS.forEach(collector.submit); drawTally(); say('Added 10 test answers.'); });
+  $('clearTally').addEventListener('click', function () { collector.clear(); drawTally(); say('The tally is empty again.'); $('addTest').focus(); });
+  drawTally();
+})();
+</script>
+</body>
+</html>
